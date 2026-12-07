@@ -20,3 +20,6 @@ tsconfig.tsbuildinfo
 .freebuff/
 .cloud-attachments/
 screens/
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
