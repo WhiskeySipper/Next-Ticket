@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Section, TitleLite } from "@/lib/types";
 import { IconChevronRight, IconFilm, IconTicket } from "@/components/icons";
 import { Poster } from "@/components/poster";
+import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
 import { Skeleton } from "@/components/ui";
 import { useStore } from "@/components/store";
@@ -227,6 +228,10 @@ function RailCard({ item }: { item: TitleLite }) {
 
         <div className="pointer-events-none absolute inset-0 z-10 -translate-x-[130%] bg-[linear-gradient(115deg,transparent_38%,rgba(255,224,170,0.12)_50%,transparent_62%)] transition-transform duration-[900ms] ease-out group-hover:translate-x-[130%]" />
         <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(9,7,6,0.55)_70%,rgba(9,7,6,0.92)_100%)]" />
+
+        <div className="absolute left-2 top-2 z-20">
+          <PosterScore type={item.type} id={item.id} />
+        </div>
 
         <div className="poster-reveal absolute inset-x-0 bottom-0 p-3">
           <p className="line-clamp-2 text-[12.5px] font-semibold leading-tight text-white">{item.title}</p>
