@@ -12,10 +12,11 @@ const inter = Inter({
   display: "swap",
 });
 
-// Playfair Display is a variable font: asking for no explicit weights keeps the
-// single variable file instead of one static file per weight and style.
+// Playfair Display is a variable font: no explicit weights, so normal and
+// italic are each a single variable file instead of one static file per weight.
 const playfair = Playfair_Display({
   subsets: ["latin"],
+  style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
 });
@@ -31,6 +32,10 @@ export const metadata: Metadata = {
     description: "Two Tickets. Infinite Stories.",
     type: "website",
   },
+  // The site is dark-only. Dark Reader injects inline-style/data attributes into
+  // the DOM before hydration, which React reports as a mismatch; this lock keeps
+  // the extension off the page.
+  other: { "darkreader-lock": "darkreader-lock" },
 };
 
 export const viewport: Viewport = {

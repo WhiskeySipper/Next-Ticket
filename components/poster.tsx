@@ -20,9 +20,14 @@ const PALETTES: [string, string][] = [
  */
 const TMDB_SIZE = /\/t\/p\/(?:w\d+|original)\//;
 
+/** The same artwork at another TMDB size; other hosts pass through untouched. */
+export function tmdbImage(src: string, size: string): string {
+  return TMDB_SIZE.test(src) ? src.replace(TMDB_SIZE, `/t/p/${size}/`) : src;
+}
+
 export function tmdbSrcSet(src: string | null | undefined, widths: number[]): string | undefined {
   if (!src || !TMDB_SIZE.test(src)) return undefined;
-  return widths.map((w) => `${src.replace(TMDB_SIZE, `/t/p/w${w}/`)} ${w}w`).join(", ");
+  return widths.map((w) => `${tmdbImage(src, `w${w}`)} ${w}w`).join(", ");
 }
 
 const POSTER_WIDTHS = [92, 154, 185, 342, 500];

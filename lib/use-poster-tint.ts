@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { tmdbImage } from "@/components/poster";
 
 export type PosterTint = {
   /** Solid colour, for text or dots. */
@@ -95,8 +96,7 @@ export function usePosterTint(src: string | null | undefined): PosterTint {
     };
 
     // Only 24×36 pixels are sampled, so fetch a small copy instead of the poster.
-    const sample = src.replace(/\/t\/p\/(?:w\d+|original)\//, "/t/p/w185/");
-    image.src = `/api/image?src=${encodeURIComponent(sample)}`;
+    image.src = `/api/image?src=${encodeURIComponent(tmdbImage(src, "w185"))}`;
 
     return () => {
       cancelled = true;

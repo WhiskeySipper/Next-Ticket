@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { feature } from "topojson-client";
 import worldTopo from "world-atlas/countries-110m.json";
-import { COUNTRIES, countryForAtlasName } from "@/lib/world-countries";
+import { COUNTRIES, COUNTRY_BY_CODE, countryForAtlasName } from "@/lib/world-countries";
 import type { FilmCountry } from "@/lib/world-countries";
 
 export type GlobeAnchor = { x: number; y: number; visible: boolean };
@@ -56,13 +56,12 @@ function boundaryTexture(features: CountryFeature[]): THREE.CanvasTexture {
   ctx.clearRect(0, 0, W, H);
 
   // Land sits a shade warmer than the ocean so the continents read at a glance.
+  // One path serves both fill and stroke; rebuilding it for the outline doubled
+  // the d3 projection work at startup.
   ctx.beginPath();
   for (const f of features) path(f as never);
   ctx.fillStyle = "rgba(245, 208, 165, 0.15)";
   ctx.fill();
-
-  ctx.beginPath();
-  for (const f of features) path(f as never);
   ctx.strokeStyle = "rgba(255, 228, 196, 0.34)";
   ctx.lineWidth = 2.1;
   ctx.lineJoin = "round";
@@ -197,24 +196,23 @@ function GlobeScene({ selected, hovered, onHover, onSelect, anchor }: SceneProps
   );
   const [highlight, setHighlight] = useState<THREE.CanvasTexture | null>(null);
 
-  // Where the selected country sits: byCode is keyed by ISO code, so this is one lookup.
+  // Where the selected country sits — the country table already carries lat/lon.
   const aim = useMemo(() => {
-    const feature = selected ? byCode.get(selected) : null;
-    const info = feature ? countryForAtlasName(feature.properties?.name) : null;
-    return info ? { lat: info.lat, lon: info.lon } : null;
-  }, [selected, byCode]);
+    const c = selected ? COUNTRY_BY_CODE.get(selected) : null;
+    return c ? { lat: c.lat, lon: c.lon } : null;
+  }, [selected]);
 
   hoverRef.current = hovered;
 
   // Highlight texture follows hover first, then the locked selection.
   useEffect(() => {
     const active = hovered ?? selected;
-    const next = active ? highlightTexture(byCode.get(active) ?? null) : null;
-    setHighlight((old: THREE.CanvasTexture | null) => {
-      old?.dispose();
-      return next;
-    });
+    setHighlight(active ? highlightTexture(byCode.get(active) ?? null) : null);
   }, [hovered, selected, byCode]);
+
+  // Release the previous country's map only after the new one has rendered;
+  // disposing it inside the state updater could kill the map mid-frame.
+  useEffect(() => () => highlight?.dispose(), [highlight]);
 
   // Aim at the selected country and zoom in a touch.
   useEffect(() => {
@@ -287,6 +285,13 @@ function GlobeScene({ selected, hovered, onHover, onSelect, anchor }: SceneProps
       down = { x: e.clientX, y: e.clientY };
       moved = false;
       dragging.current = { x: e.clientX, y: e.clientY, moved: false };
+      // Capture the pointer so a release outside the canvas still ends the
+      // drag; otherwise the globe keeps rotating on plain hover afterwards.
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* pointer is already gone */
+      }
     };
 
     const onMove = (e: PointerEvent) => {
@@ -312,11 +317,34 @@ function GlobeScene({ selected, hovered, onHover, onSelect, anchor }: SceneProps
       down = null;
       moved = false;
       dragging.current = null;
+      if (el.hasPointerCapture?.(e.pointerId)) {
+        try {
+          el.releasePointerCapture(e.pointerId);
+        } catch {
+          /* capture already lost */
+        }
+      }
+      // Released off the globe: drop the stale hover so auto-rotation resumes.
+      const rect = el.getBoundingClientRect();
+      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+        hoverCb.current(null);
+      }
       if (wasDrag) return;
       selectCb.current(countryAt(e.clientX, e.clientY)?.code ?? null);
     };
 
-    const onLeave = () => {
+    const onLeave = (e: PointerEvent) => {
+      const captured = el.hasPointerCapture?.(e.pointerId);
+      // A captured leave is just the pointer wandering off mid-drag, but a
+      // cancel always ends the gesture.
+      if (e.type === "pointerleave" && captured) return;
+      if (captured) {
+        try {
+          el.releasePointerCapture(e.pointerId);
+        } catch {
+          /* capture already lost */
+        }
+      }
       down = null;
       moved = false;
       dragging.current = null;

@@ -28,7 +28,14 @@ type WorldPayload = {
 
 // three.js is ~600 KB of JavaScript; it loads as its own chunk so the page's
 // own markup paints before the globe is parsed.
-const WorldGlobe = dynamic(() => import("./world/globe").then((m) => m.WorldGlobe), { ssr: false });
+const WorldGlobe = dynamic(() => import("./world/globe").then((m) => m.WorldGlobe), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-full w-full place-items-center">
+      <span className="h-9 w-9 animate-spin rounded-full border-2 border-accent/25 border-t-accent" />
+    </div>
+  ),
+});
 
 const LANG_LABEL: Record<string, string> = Object.fromEntries(WORLD_LANGUAGES.map((l) => [l.code, l.label]));
 
@@ -57,15 +64,30 @@ export function WorldMoviesView() {
   const country = selected ? COUNTRY_BY_CODE.get(selected) ?? null : null;
   const active = data?.items ?? [];
 
+  // Clear the old shelf in the same event as the new pick, so a frame never
+  // shows the previous country's posters around the new one. Re-picking the
+  // same country is a no-op (there is no new request to clear the loading veil).
+  const selectCountry = (code: string | null) => {
+    if (code === selected) return;
+    setSelected(code);
+    setData(null);
+    setFailed(false);
+    setLoading(Boolean(code));
+  };
+
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (!selected) {
       setData(null);
       setFailed(false);
+      setLoading(false);
       return;
     }
     const controller = new AbortController();
+    // Drop the previous country's shelf before the new one arrives, otherwise
+    // its posters hang around the newly picked country while the request runs.
+    setData(null);
     setLoading(true);
     setFailed(false);
     const params = new URLSearchParams({ code: selected, sort });
@@ -81,7 +103,9 @@ export function WorldMoviesView() {
           setFailed(true);
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
 
     return () => controller.abort();
   }, [selected, sort, genre, lang]);
@@ -91,6 +115,14 @@ export function WorldMoviesView() {
     const stage = stageRef.current;
     const cluster = clusterRef.current;
     if (!stage || !cluster) return;
+
+    // No posters, no loop: don't hold a frame callback (or the observers) until
+    // a country actually has films to hang.
+    if (active.length === 0) {
+      cluster.style.opacity = "0";
+      lineRefs.current.forEach((line) => line?.setAttribute("opacity", "0"));
+      return;
+    }
 
     // Stage size and the mobile breakpoint are measured here and on resize, not
     // on every frame — reading clientWidth inside a frame forces a layout pass.
@@ -121,7 +153,6 @@ export function WorldMoviesView() {
         if (shown) {
           shown = false;
           cluster.style.opacity = "0";
-          cluster.style.pointerEvents = "none";
           lineRefs.current.forEach((line) => line?.setAttribute("opacity", "0"));
         }
         return;
@@ -129,7 +160,6 @@ export function WorldMoviesView() {
 
       shown = true;
       cluster.style.opacity = "1";
-      cluster.style.pointerEvents = "auto";
       const { w, h } = size;
       const cardW = 118;
       const cardH = 178;
@@ -246,7 +276,7 @@ export function WorldMoviesView() {
                   selected={selected}
                   hovered={hovered}
                   onHover={setHovered}
-                  onSelect={setSelected}
+                  onSelect={selectCountry}
                   anchor={anchor}
                 />
               )}
@@ -267,7 +297,7 @@ export function WorldMoviesView() {
               {selected && (
                 <button
                   type="button"
-                  onClick={() => setSelected(null)}
+                  onClick={() => selectCountry(null)}
                   className="pointer-events-auto rounded-full border border-accent/30 bg-accent/[0.1] px-3 py-1.5 text-[11px] text-accent-2 transition hover:border-accent/60"
                 >
                   Clear
@@ -293,14 +323,14 @@ export function WorldMoviesView() {
             </svg>
 
             {/* poster fan (desktop) */}
-            <div ref={clusterRef} className={`absolute inset-0 ${fade}`} style={{ opacity: 0 }}>
+            <div ref={clusterRef} className={`pointer-events-none absolute inset-0 ${fade}`} style={{ opacity: 0 }}>
               {active.slice(0, 5).map((item, i) => (
                 <div
                   key={`${item.type}-${item.id}`}
                   ref={(el) => {
                     cardRefs.current[i] = el;
                   }}
-                  className="absolute left-0 top-0 w-[118px] will-change-transform"
+                  className="pointer-events-auto absolute left-0 top-0 w-[118px] will-change-transform"
                   style={{ transform: "translate3d(-999px,-999px,0)" }}
                 >
                   <WorldPoster item={item} />
@@ -310,7 +340,7 @@ export function WorldMoviesView() {
 
             {/* loading veil */}
             {(loading || !mounted) && (
-              <div className="absolute inset-0 grid place-items-center bg-[#0b0908]/55 backdrop-blur-[2px]">
+              <div className="pointer-events-none absolute inset-0 grid place-items-center bg-[#0b0908]/55 backdrop-blur-[2px]">
                 <div className="flex flex-col items-center gap-3">
                   <span className="h-9 w-9 animate-spin rounded-full border-2 border-accent/25 border-t-accent" />
                   <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">
@@ -336,6 +366,19 @@ export function WorldMoviesView() {
                   ))}
                 </div>
               </>
+            ) : loading && selected ? (
+              <>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">
+                  Also from {country?.name ?? "this country"}
+                </p>
+                <div className="no-scrollbar -mx-1 mt-2 flex gap-3 overflow-hidden px-1 pb-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="w-[118px] shrink-0">
+                      <div className="skeleton aspect-[2/3] rounded-lg" />
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : (
               <p className="rounded-xl border border-dashed border-white/10 px-4 py-5 text-center text-[12px] text-white/35">
                 Pick a country on the globe to see what it made.
@@ -356,7 +399,7 @@ export function WorldMoviesView() {
             {country ? (
               <CountryPanel country={country} data={data} loading={loading} />
             ) : (
-              <EmptyPanel onPick={setSelected} />
+              <EmptyPanel onPick={selectCountry} />
             )}
           </div>
         </aside>

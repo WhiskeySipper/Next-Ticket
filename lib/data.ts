@@ -84,8 +84,8 @@ function sampleRows(): Section[] {
     {
       id: "hidden",
       title: "Hidden Gems",
-      blurb: "Small films with an outsized afterlife.",
-      href: "/movies-like",
+      blurb: "Underrated and underseen films worth discovering.",
+      href: "/movies",
       items: pick((t) => (t as any)._tags?.includes("gems"), 12),
     },
     {
@@ -111,10 +111,17 @@ function sampleRows(): Section[] {
     },
     {
       id: "date",
-      title: "Perfect for Date Night",
-      blurb: "Two seats, one good decision.",
-      href: "/pick",
+      title: "Made for Two",
+      blurb: "Romance, the good kind, and more.",
+      href: "/movies?genre=Romance",
       items: pick((t) => (t as any)._tags?.includes("date"), 10),
+    },
+    {
+      id: "comfort",
+      title: "Your Next Comfort Watch",
+      blurb: "Cozy films for slow nights.",
+      href: "/movies",
+      items: pick((t) => (t as any)._tags?.includes("comfort") || (t as any)._tags?.includes("feelgood"), 14),
     },
     {
       id: "recent",
@@ -173,7 +180,7 @@ export async function getRows(): Promise<{ configured: boolean; sections: Sectio
   const released = { "primary_release_date.lte": today };
   const aired = { "first_air_date.lte": today };
 
-  const [trending, popular, upcoming, top, hidden, underrated, tvPop, anime, date, recent, recs] =
+  const [trending, popular, upcoming, top, hidden, underrated, tvPop, anime, date, recent, recs, comfort] =
     await Promise.all([
       safe(tmdb<any>("/trending/all/week"), { results: [] }),
       safe(tmdb<any>("/movie/popular"), { results: [] }),
@@ -221,6 +228,7 @@ export async function getRows(): Promise<{ configured: boolean; sections: Sectio
       safe(
         tmdb<any>("/discover/movie", {
           with_genres: GENRES.movie.Romance,
+          without_genres: "28",
           "vote_average.gte": 7,
           "vote_count.gte": 800,
           sort_by: "popularity.desc",
@@ -242,6 +250,17 @@ export async function getRows(): Promise<{ configured: boolean; sections: Sectio
         }),
         { results: [] },
       ),
+      safe(
+        tmdb<any>("/discover/movie", {
+          with_genres: "35|10751|16",
+          without_genres: "27,28,53,80,9648",
+          sort_by: "popularity.desc",
+          "vote_count.gte": 500,
+          "vote_average.gte": 7.2,
+          ...released,
+        }),
+        { results: [] },
+      ),
     ]);
 
   const lites = (r: any, type: MediaType = "movie") =>
@@ -254,11 +273,12 @@ export async function getRows(): Promise<{ configured: boolean; sections: Sectio
       { id: "popular", title: "Popular Movies", blurb: "Crowd-pleasers with serious staying power.", href: "/movies", items: lites(popular) },
       { id: "upcoming", title: "Upcoming Movies", blurb: "Titles on the way to a screen near you.", href: "/movies", items: lites(upcoming) },
       { id: "top", title: "Top Rated Movies", blurb: "The ones that hold up on every rewatch.", href: "/movies", items: lites(top) },
-      { id: "hidden", title: "Hidden Gems", blurb: "Small films with an outsized afterlife.", href: "/movies-like", items: lites(hidden) },
+      { id: "hidden", title: "Hidden Gems", blurb: "Underrated and underseen films worth discovering.", href: "/movies", items: lites(hidden) },
       { id: "underrated", title: "Underrated Movies", blurb: "Better than their reputation suggests.", href: "/movies", items: lites(underrated) },
       { id: "tv", title: "Popular TV Shows", blurb: "Long-form stories worth clearing a weekend for.", href: "/tv", items: lites(tvPop, "tv") },
       { id: "anime", title: "Anime Picks", blurb: "Hand-drawn worlds, devastating endings.", href: "/anime", items: lites(anime, "tv") },
-      { id: "date", title: "Perfect for Date Night", blurb: "Two seats, one good decision.", href: "/pick", items: lites(date) },
+      { id: "date", title: "Made for Two", blurb: "Romance, the good kind, and more.", href: "/movies?genre=Romance", items: lites(date) },
+      { id: "comfort", title: "Your Next Comfort Watch", blurb: "Cozy films for slow nights.", href: "/movies", items: lites(comfort) },
       { id: "recent", title: "Recently Added", blurb: "Fresh arrivals in the lobby.", href: "/movies", items: lites(recent) },
       { id: "recs", title: "Our Recommendations", blurb: "The booth's own shortlist.", href: "/mood-match", items: lites(recs) },
     ],

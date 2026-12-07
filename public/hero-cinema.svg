@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1392 752" width="1392" height="752" role="img" aria-label="An illustrated couple in a dark cinema watching a romantic film">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0" stop-color="#070504"/>
+      <stop offset="0.34" stop-color="#0f0a07"/>
+      <stop offset="0.7" stop-color="#1a110b"/>
+      <stop offset="1" stop-color="#080605"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#573318"/>
+      <stop offset="0.42" stop-color="#b97933"/>
+      <stop offset="0.78" stop-color="#704018"/>
+      <stop offset="1" stop-color="#2b170c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.52" cy="0.4" r="0.62">
+      <stop offset="0" stop-color="#ffe3b0" stop-opacity="0.7"/>
+      <stop offset="0.45" stop-color="#e0a45c" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0a45c" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3a2110" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coatW" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#231b14"/>
+      <stop offset="0.55" stop-color="#3b2c20"/>
+      <stop offset="1" stop-color="#6d4b2c"/>
+    </linearGradient>
+    <linearGradient id="coatM" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0" stop-color="#141b19"/>
+      <stop offset="0.6" stop-color="#26302b"/>
+      <stop offset="1" stop-color="#4a574d"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2414"/>
+      <stop offset="1" stop-color="#150d08"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f0b46a" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffd49a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leftFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#050403" stop-opacity="0.8"/>
+      <stop offset="0.36" stop-color="#050403" stop-opacity="0.28"/>
+      <stop offset="0.68" stop-color="#050403" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070504" stop-opacity="0"/>
+      <stop offset="0.65" stop-color="#070504" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0d0b09" stop-opacity="0.96"/>
+    </linearGradient>
+    <radialGradient id="vig" cx="0.56" cy="0.44" r="0.76">
+      <stop offset="0.36" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.76" stop-color="#050403" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#050403" stop-opacity="0.68"/>
+    </radialGradient>
+    <filter id="blur12" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="blur4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+    <clipPath id="screenClip"><rect x="528" y="74" width="748" height="406" rx="2"/></clipPath>
+    <g id="seat">
+      <path d="M0 0c0-38 30-62 68-62s68 24 68 62v176H0z" fill="#0c0806"/>
+      <path d="M4 0c2-30 28-52 64-52s62 22 64 52" fill="none" stroke="#8b5a2e" stroke-opacity="0.35" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="1392" height="752" fill="url(#wall)"/>
+
+  <!-- cinema wall panelling -->
+  <g stroke="#3c2513" stroke-width="1" opacity="0.3">
+    <path d="M64 0v752M148 0v752M232 0v752M316 0v752M400 0v752M484 0v752"/>
+    <path d="M1300 0v752M1350 0v752"/>
+  </g>
+  <g filter="url(#blur12)" opacity="0.4">
+    <circle cx="128" cy="286" r="24" fill="#e09a4a"/>
+    <circle cx="1308" cy="232" r="20" fill="#d08a42"/>
+  </g>
+
+  <!-- projector light -->
+  <path d="M1392 38 1010 38 1360 540Z" fill="url(#beam)"/>
+
+  <!-- screen -->
+  <rect x="510" y="56" width="784" height="442" rx="12" fill="#050403" stroke="#2b1c10" stroke-width="12"/>
+  <g clip-path="url(#screenClip)">
+    <rect x="528" y="74" width="748" height="406" fill="url(#screen)"/>
+    <rect x="528" y="74" width="748" height="406" fill="url(#glow)"/>
+
+    <!-- ballroom arches -->
+    <g fill="none" stroke="#f3c07a" stroke-opacity="0.18" stroke-width="3">
+      <path d="M560 342V214c0-38 28-62 62-62s62 24 62 62v128"/>
+      <path d="M720 342V202c0-42 30-68 66-68s66 26 66 68v140"/>
+      <path d="M890 342V214c0-38 28-62 62-62s62 24 62 62v128"/>
+      <path d="M1050 342V202c0-42 30-68 66-68s66 26 66 68v140"/>
+    </g>
+    <g fill="#f3c07a" opacity="0.06">
+      <rect x="568" y="220" width="108" height="122" rx="54"/>
+      <rect x="728" y="210" width="116" height="132" rx="58"/>
+      <rect x="898" y="220" width="108" height="122" rx="54"/>
+      <rect x="1058" y="210" width="116" height="132" rx="58"/>
+    </g>
+
+    <!-- chandelier -->
+    <g transform="translate(888 136)">
+      <path d="M0 -74v74" stroke="#ffe3b0" stroke-opacity="0.45" stroke-width="2"/>
+      <g stroke="#ffe3b0" stroke-opacity="0.22" stroke-width="1" fill="none">
+        <path d="M0 0 -44 18M0 0 44 18M0 0 -70 40M0 0 70 40M0 0 -28 46M0 0 28 46M0 0 0 58"/>
+      </g>
+      <g fill="#ffe6b8">
+        <circle r="5"/>
+        <circle cx="-44" cy="18" r="3.5"/><circle cx="44" cy="18" r="3.5"/>
+        <circle cx="-70" cy="40" r="3"/><circle cx="70" cy="40" r="3"/>
+        <circle cx="-28" cy="46" r="2.6"/><circle cx="28" cy="46" r="2.6"/>
+        <circle cx="0" cy="58" r="2.4"/>
+      </g>
+      <circle r="62" fill="#ffd79a" opacity="0.12" filter="url(#blur12)"/>
+    </g>
+
+    <!-- warm bokeh -->
+    <g fill="#ffd79a" opacity="0.18" filter="url(#blur4)">
+      <circle cx="606" cy="176" r="6"/><circle cx="676" cy="126" r="4"/><circle cx="1084" cy="164" r="5"/>
+      <circle cx="1162" cy="240" r="7"/><circle cx="574" cy="262" r="4"/><circle cx="1000" cy="118" r="3"/>
+    </g>
+
+    <!-- floor -->
+    <rect x="528" y="410" width="748" height="70" fill="url(#floor)"/>
+    <path d="M528 410h748" stroke="#ffe0b0" stroke-opacity="0.2"/>
+
+    <!-- dancing couple on screen -->
+    <g>
+      <g fill="#2a1510">
+        <circle cx="842" cy="292" r="11"/>
+        <path d="M836 304c-8 22-10 36-6 52h26c4-16 2-30-6-52z"/>
+        <path d="M824 354c-28 22-34 44-22 62h58c12-18 6-40-14-62z" fill="#3a1c14"/>
+        <path d="M832 308c-20 10-32 26-34 46" stroke="#3a1c14" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </g>
+      <g fill="#20120d">
+        <circle cx="910" cy="280" r="11"/>
+        <path d="M903 292c-9 20-10 36-6 52h30c4-16 3-32-6-52z" fill="#2b1810"/>
+        <path d="M901 344h26l14 74h-16l-10-34-10 34h-16z" fill="#24140d"/>
+        <path d="M900 300c-18 8-28 18-30 30" stroke="#24140d" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </g>
+      <path d="M798 354c18-8 48-12 62-6" stroke="#2a1510" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M850 350c18 8 34 20 42 34" stroke="#f6c07a" stroke-opacity="0.4" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <!-- projection sheen -->
+    <path d="M620 74 540 480h92l74-406z" fill="#fff3dc" opacity="0.035"/>
+    <path d="M528 74h748v26H528z" fill="#000" opacity="0.18"/>
+  </g>
+
+  <!-- distant seat row -->
+  <g opacity="0.85">
+    <use href="#seat" x="-30" y="560"/>
+    <use href="#seat" x="110" y="560"/>
+    <use href="#seat" x="250" y="560"/>
+    <use href="#seat" x="390" y="560"/>
+    <use href="#seat" x="530" y="560"/>
+    <use href="#seat" x="1090" y="560"/>
+    <use href="#seat" x="1230" y="560"/>
+    <use href="#seat" x="1370" y="560"/>
+  </g>
+
+  <!-- side table and drinks -->
+  <g>
+    <ellipse cx="1204" cy="646" rx="72" ry="16" fill="url(#table)" stroke="#7a4a26" stroke-opacity="0.35"/>
+    <rect x="1198" y="648" width="12" height="56" fill="#170e09"/>
+    <ellipse cx="1204" cy="706" rx="44" ry="10" fill="#120b07"/>
+    <g>
+      <path d="M1168 566h30l-5 24c-3 12-16 12-20 0z" fill="#f0c98a" fill-opacity="0.24" stroke="#f0c98a" stroke-opacity="0.5"/>
+      <path d="M1172 578h22l-3 13c-2 7-12 7-15 0z" fill="#c87a2a" fill-opacity="0.8"/>
+      <rect x="1182" y="590" width="2" height="32" fill="#e8c08a" opacity="0.55"/>
+      <ellipse cx="1183" cy="624" rx="11" ry="3" fill="#e8c08a" opacity="0.45"/>
+      <circle cx="1194" cy="572" r="3" fill="#e09a4a"/>
+    </g>
+    <g transform="translate(42 0)">
+      <path d="M1168 566h30l-5 24c-3 12-16 12-20 0z" fill="#f0c98a" fill-opacity="0.24" stroke="#f0c98a" stroke-opacity="0.5"/>
+      <path d="M1172 578h22l-3 13c-2 7-12 7-15 0z" fill="#c87a2a" fill-opacity="0.8"/>
+      <rect x="1182" y="590" width="2" height="32" fill="#e8c08a" opacity="0.55"/>
+      <ellipse cx="1183" cy="624" rx="11" ry="3" fill="#e8c08a" opacity="0.45"/>
+      <circle cx="1194" cy="572" r="3" fill="#e09a4a"/>
+    </g>
+  </g>
+
+  <!-- film reel -->
+  <g>
+    <circle cx="1330" cy="626" r="54" fill="#0f0a07" stroke="#5b3a20" stroke-width="2"/>
+    <g fill="#21140b">
+      <circle cx="1330" cy="592" r="11"/><circle cx="1359" cy="609" r="11"/><circle cx="1359" cy="643" r="11"/>
+      <circle cx="1330" cy="660" r="11"/><circle cx="1301" cy="643" r="11"/><circle cx="1301" cy="609" r="11"/>
+    </g>
+    <circle cx="1330" cy="626" r="14" fill="#3a2414"/>
+    <path d="M1288 600c-10 16-12 36-4 54" stroke="#c98a45" stroke-width="2" stroke-opacity="0.5" fill="none"/>
+  </g>
+
+  <!-- cat on the armrest -->
+  <g>
+    <rect x="1032" y="606" width="164" height="18" rx="9" fill="#180f0a"/>
+    <ellipse cx="1090" cy="586" rx="46" ry="26" fill="#0a0908"/>
+    <circle cx="1128" cy="570" r="19" fill="#0a0908"/>
+    <path d="M1116 558l-5-16 14 8z" fill="#0a0908"/>
+    <path d="M1136 558l5-16-14 8z" fill="#0a0908"/>
+    <path d="M1048 590c-18 6-22 22-8 30 10 6 20 0 24-8" stroke="#0a0908" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M1048 578c14-12 34-18 54-16" stroke="#e0a45c" stroke-width="2" stroke-opacity="0.35" fill="none"/>
+    <path d="M1128 551c12 4 18 14 16 26" stroke="#e0a45c" stroke-width="2" stroke-opacity="0.55" fill="none"/>
+    <path d="M1118 584c8 5 16 5 24 0" stroke="#d9a566" stroke-width="3" fill="none"/>
+    <circle cx="1136" cy="566" r="1.8" fill="#e8b56f"/>
+  </g>
+
+  <!-- couple -->
+  <g>
+    <!-- woman, seen from behind -->
+    <path d="M758 556c10-34 34-54 62-54s52 20 62 54l14 126H744z" fill="url(#coatW)"/>
+    <path d="M806 502h28v26h-28z" fill="#b97a55"/>
+    <ellipse cx="820" cy="472" rx="36" ry="42" fill="#24140d"/>
+    <circle cx="792" cy="438" r="19" fill="#24140d"/>
+    <path d="M796 440c20-12 44-4 52 14" stroke="#5b3a22" stroke-width="4" stroke-opacity="0.55" fill="none"/>
+    <path d="M790 424c12-8 28-4 36 8" stroke="#e0a45c" stroke-width="2" stroke-opacity="0.45" fill="none"/>
+    <circle cx="847" cy="500" r="3" fill="#e8b56f"/>
+    <path d="M758 556c10-34 34-54 62-54" stroke="url(#rim)" stroke-width="3" fill="none"/>
+    <path d="M780 520c24 12 56 12 80 0l6 20c-28 14-64 14-92 0z" fill="#7d3f2a" opacity="0.85"/>
+    <path d="M780 590c-12 18-16 36-14 54" stroke="#3f2d20" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M862 580c16 8 26 20 30 34" stroke="#4a3626" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <circle cx="894" cy="618" r="9" fill="#b97a55"/>
+
+    <!-- man, seen from behind -->
+    <path d="M878 540c12-30 36-48 72-48s60 18 72 48l18 142H860z" fill="url(#coatM)"/>
+    <path d="M936 494h28v28h-28z" fill="#a96d4b"/>
+    <ellipse cx="950" cy="462" rx="36" ry="41" fill="#1a110c"/>
+    <path d="M916 438c12-18 50-18 64 2 4 6 6 14 6 22-14-12-56-12-72-2z" fill="#120c08"/>
+    <ellipse cx="918" cy="470" rx="6" ry="9" fill="#a96d4b"/>
+    <path d="M930 428c12-8 28-4 36 8" stroke="#e0a45c" stroke-width="2" stroke-opacity="0.45" fill="none"/>
+    <path d="M878 540c12-30 36-48 72-48" stroke="#f6c07a" stroke-opacity="0.55" stroke-width="3" fill="none"/>
+    <path d="M938 514l12 15 12-15 3 7-15 15-15-15z" fill="#b9a486" opacity="0.45"/>
+    <path d="M900 548c-28 6-56 16-78 26" stroke="#26302b" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <circle cx="818" cy="572" r="9" fill="#a96d4b"/>
+    <path d="M1010 586c-18 10-30 20-34 32" stroke="#2b3630" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <circle cx="972" cy="620" r="9" fill="#a96d4b"/>
+
+    <!-- shared blanket -->
+    <path d="M748 642c46-16 96-22 150-18 58 4 110 18 150 38l-6 42H754z" fill="#1b120c" opacity="0.9"/>
+    <path d="M760 648c48-12 94-16 142-12" stroke="#6d4b2c" stroke-opacity="0.3" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- popcorn -->
+  <g>
+    <path d="M874 594h68l-8 78c-1 10-10 16-26 16s-25-6-26-16z" fill="#d9c6a4"/>
+    <path d="M882 594h16l-6 94h-10z" fill="#8f2f24"/>
+    <path d="M910 594h16l2 94h-10z" fill="#8f2f24"/>
+    <path d="M938 594h10l8 94h-10z" fill="#8f2f24"/>
+    <ellipse cx="908" cy="594" rx="34" ry="9" fill="#efdcbc"/>
+    <g fill="#f3dfb2">
+      <circle cx="884" cy="584" r="8"/><circle cx="897" cy="576" r="9"/><circle cx="910" cy="570" r="8"/>
+      <circle cx="923" cy="576" r="9"/><circle cx="935" cy="584" r="7"/><circle cx="900" cy="588" r="7"/>
+      <circle cx="918" cy="588" r="7"/>
+    </g>
+    <g fill="#e2c58d">
+      <circle cx="889" cy="578" r="4"/><circle cx="905" cy="574" r="4"/><circle cx="928" cy="580" r="4"/>
+    </g>
+    <path d="M888 606c0 7 6 12 14 12s14-5 14-12" stroke="#b97a55" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- foreground seats -->
+  <g opacity="0.8">
+    <use href="#seat" x="-40" y="790"/>
+    <use href="#seat" x="100" y="790"/>
+    <use href="#seat" x="240" y="790"/>
+    <use href="#seat" x="1120" y="790"/>
+    <use href="#seat" x="1260" y="790"/>
+  </g>
+
+  <rect width="1392" height="752" fill="url(#vig)"/>
+  <rect width="1392" height="752" fill="url(#leftFade)"/>
+  <rect y="560" width="1392" height="192" fill="url(#bottomFade)"/>
+</svg>

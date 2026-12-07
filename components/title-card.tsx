@@ -33,7 +33,7 @@ export function TitleCard({
       >
         <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-[12px] border border-white/[0.08] bg-card">
           <div className="poster-art absolute inset-0">
-            <Poster item={item} />
+            <Poster item={item} sizes="(max-width: 640px) 44vw, (max-width: 1024px) 168px, 198px" />
           </div>
 
           {/* a soft sheen of light across the artwork */}

@@ -3,46 +3,30 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Section, TitleLite } from "@/lib/types";
-import {
-  IconBookmark,
-  IconChevronRight,
-  IconEye,
-  IconFilm,
-  IconMap,
-  IconPlay,
-  IconSparkles,
-  IconStar,
-  IconTicket,
-  IconUsers,
-} from "@/components/icons";
-import { MiniTitleRow, TitleCard } from "@/components/title-card";
-import { PosterScore } from "@/components/poster-score";
-import { tmdbSrcSet } from "@/components/poster";
-import { Scroller, TitleRow } from "@/components/row";
-import { SectionHeading, Skeleton } from "@/components/ui";
+import { IconChevronRight, IconFilm, IconTicket } from "@/components/icons";
+import { Poster } from "@/components/poster";
+import { Scroller } from "@/components/row";
+import { Skeleton } from "@/components/ui";
 import { useStore } from "@/components/store";
-import { usePosterTint } from "@/lib/use-poster-tint";
 
-type RowsPayload = {
+export type RowsPayload = {
   configured: boolean;
   ratingsLive: boolean;
   hero: TitleLite | null;
   sections: Section[];
 };
 
-const CHIPS = [
-  { href: "/movies-like", label: "Movies Like", icon: IconFilm },
-  { href: "/movie-map", label: "Movie Map", icon: IconMap },
-  { href: "/mood-match", label: "Mood Match", icon: IconSparkles },
-  { href: "/blend", label: "Blend", icon: IconUsers },
-  { href: "/pick", label: "Pick For Me", icon: IconTicket },
-];
+/** The three curated shelves lead the page; everything else follows. */
+const FEATURED = ["trending", "date", "comfort", "hidden"];
 
-export function DiscoverHome() {
-  const [data, setData] = useState<RowsPayload | null>(null);
+export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
+  const [data, setData] = useState<RowsPayload | null>(initial);
   const [error, setError] = useState<string | null>(null);
 
+  // The lobby is server-rendered; this fetch is only the fallback when the
+  // server could not load it, which keeps the skeleton and error banner alive.
   useEffect(() => {
+    if (initial) return;
     let alive = true;
     fetch("/api/rows")
       .then(async (r) => {
@@ -54,307 +38,207 @@ export function DiscoverHome() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initial]);
 
   const sections = data?.sections ?? [];
-  const trending = sections.find((s) => s.id === "trending") ?? sections[0];
-  const popular =
-    sections.find((s) => s !== trending && /popular|top/i.test(`${s.id} ${s.title}`)) ??
-    sections.find((s) => s !== trending);
-  const rest = sections.filter((s) => s !== trending && s !== popular);
-  const comingUp = sections.find((s) => s.id === "upcoming")?.items ?? [];
+  const featured = FEATURED.map((id) => sections.find((s) => s.id === id)).filter(
+    (s): s is Section => Boolean(s),
+  );
+  const rest = sections.filter((s) => !FEATURED.includes(s.id));
 
   return (
     <div>
-      <Hero hero={data?.hero ?? null} comingUp={comingUp} />
+      <HomeHero />
 
-      <div className="mx-auto max-w-[1400px] px-4 pb-10 sm:px-6">
-        {data && !data.configured && (
-          <div className="mt-6 rounded-2xl border border-accent/20 bg-accent/[0.04] p-4">
-            <p className="text-sm font-medium text-accent-2">Sample catalogue mode</p>
-            <p className="mt-1 text-xs leading-relaxed text-white/50">
-              No TMDB key is configured, so posters, cast, trailers and streaming availability come from a small
-              built-in catalogue. Add{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-accent">TMDB_API_KEY</code> to{" "}
-              <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-accent">.env.local</code> and
-              every rail fills with live data.
-            </p>
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+        {error && (
+          <div className="mt-8 rounded-2xl border border-red-500/25 bg-red-500/[0.06] p-5 text-sm text-red-200/90">
+            {error}
           </div>
         )}
 
-        <div className="mt-7 space-y-9 pb-8">
-          {error && (
-            <div className="rounded-2xl border border-red-500/25 bg-red-500/[0.06] p-5 text-sm text-red-200/90">{error}</div>
-          )}
+        {!data && !error && <HomeSkeleton />}
 
-          {!data && !error && (
-            <>
-              {[0, 1].map((block) => (
-                <div key={block}>
-                  <Skeleton className="mb-4 h-4 w-40" />
-                  <div className="no-scrollbar flex gap-4 overflow-hidden">
-                    {Array.from({ length: 7 }).map((_, i) => (
-                      <div key={i} className="w-[46vw] shrink-0 sm:w-[176px] lg:w-[192px]">
-                        <Skeleton className="aspect-[2/3] w-full rounded-[14px]" />
-                        <Skeleton className="mt-3 h-3 w-4/5" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
+        {data && (
+          <>
+            <ClubStrip hero={data.hero} />
+
+            {!data.configured && (
+              <div className="mt-6 rounded-2xl border border-accent/20 bg-accent/[0.04] p-4">
+                <p className="text-sm font-medium text-accent-2">Sample catalogue mode</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/50">
+                  No TMDB key is configured, so posters, cast, trailers and streaming availability come from a small
+                  built-in catalogue. Add{" "}
+                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-accent">TMDB_API_KEY</code>{" "}
+                  to{" "}
+                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-accent">.env.local</code>{" "}
+                  and every rail fills with live data.
+                </p>
+              </div>
+            )}
+
+            <div className="mt-8 space-y-9 pb-20 sm:mt-10">
+              {[...featured, ...rest].map((section) => (
+                <HomeRail key={section.id} section={section} />
               ))}
-            </>
-          )}
-
-          {trending && (
-            <TitleRow section={trending} emoji="🔥" aside={<PickPanel />} />
-          )}
-          {popular && (
-            <TitleRow section={popular} emoji="⭐" aside={<MapPanel />} />
-          )}
-          {rest.map((s) => (
-            <TitleRow key={s.id} section={s} />
-          ))}
-
-          <BecauseYouWatched />
-        </div>
+              <BecauseYouWatched />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ hero */
+/* ---------------------------------------------------------------- hero */
 
-const GENRES = [
-  { label: "Action", genre: "Action", icon: IconFilm },
-  { label: "Adventure", genre: "Adventure", icon: IconMap },
-  { label: "Comedy", genre: "Comedy", icon: IconSparkles },
-  { label: "Drama", genre: "Drama", icon: IconUsers },
-  { label: "Sci-Fi", genre: "Science Fiction", icon: IconStar },
-  { label: "Fantasy", genre: "Fantasy", icon: IconEye },
-  { label: "Mystery", genre: "Mystery", icon: IconBookmark },
-  { label: "Documentary", genre: "Documentary", icon: IconTicket },
-];
-
-function Hero({ hero, comingUp }: { hero: TitleLite | null; comingUp: TitleLite[] }) {
-  const tint = usePosterTint(hero?.poster);
-
+function HomeHero() {
   return (
-    <section className="relative pb-1 pt-5 sm:pt-7">
-      <div className="mx-auto grid max-w-[1400px] gap-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_318px]">
-        <div className="relative isolate overflow-hidden rounded-[20px] border border-white/[0.07] bg-ink-2">
-          {hero?.backdrop ? (
-            <img
-              src={hero.backdrop}
-              srcSet={tmdbSrcSet(hero.backdrop, [780, 1280])}
-              sizes="(max-width: 1024px) 100vw, 1000px"
-              alt=""
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_32%] opacity-70"
-            />
-          ) : (
-            <div
-              className="absolute inset-0"
-              style={{ background: `radial-gradient(90% 90% at 72% 18%, ${tint.glow} 0%, #141110 72%)` }}
-            />
-          )}
+    <section className="relative -mt-16 flex min-h-[560px] flex-col justify-end overflow-hidden sm:min-h-[620px] lg:min-h-[660px]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/hero-cinema.svg"
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full object-cover object-[60%_center]"
+      />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,6,0.72)_0%,rgba(9,7,6,0.18)_30%,rgba(9,7,6,0.55)_68%,#0d0b09_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,7,6,0.95)_0%,rgba(9,7,6,0.58)_40%,transparent_78%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(65%_60%_at_76%_38%,rgba(245,170,53,0.16),transparent_66%)]" />
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.22]" />
 
-          {/* warm film grade over the still, then ambient light just out of frame */}
-          <div aria-hidden className="absolute inset-0 bg-[#2a1a0a]/40 mix-blend-multiply" />
-          <div
-            aria-hidden
-            className="absolute inset-0"
-            style={{ background: `radial-gradient(58% 78% at 84% 16%, ${tint.soft} 0%, transparent 64%)` }}
-          />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,rgba(11,9,8,0.94)_0%,rgba(11,9,8,0.56)_46%,rgba(11,9,8,0.1)_100%)]" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,9,8,0.28)_0%,transparent_32%,rgba(11,9,8,0.88)_100%)]" />
-          <div className="grain pointer-events-none absolute inset-0 opacity-[0.28]" />
+      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32">
+        <p className="flex items-center gap-2 text-[9.5px] font-semibold uppercase tracking-[0.32em] text-accent/85">
+          <IconTicket width={12} height={12} /> Next Ticket · Admit two
+        </p>
 
-          <div className="relative flex min-h-[418px] flex-col justify-end p-6 sm:min-h-[466px] sm:p-9">
-            <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-accent-2/85">
-              <IconTicket width={13} height={13} strokeWidth={1.8} /> Tonight&apos;s feature
-            </p>
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(38px,7.4vw,86px)] leading-[0.97] tracking-[-0.02em] text-[#f7f0e5]">
+          Tonight deserves
+          <span className="block italic text-accent-2">a good story.</span>
+        </h1>
 
-            <h1 className="mt-3 max-w-[15ch] font-[family-name:var(--font-display)] text-[clamp(32px,4.6vw,54px)] font-medium leading-[1.03] tracking-[-0.015em] text-white">
-              {hero?.title ?? "Two tickets, one story"}
-            </h1>
+        <p className="mt-4 max-w-md text-[13px] leading-relaxed text-white/55 sm:text-[14.5px]">
+          Find the film you&apos;ll both love.
+        </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[12px] text-white/55">
-              {hero?.year && <span>{hero.year}</span>}
-              {hero?.genres.slice(0, 2).map((g) => (
-                <span key={g} className="flex items-center gap-2.5">
-                  <span className="text-white/20">·</span>
-                  {g}
-                </span>
-              ))}
-              {hero && <PosterScore type={hero.type} id={hero.id} variant="inline" />}
-            </div>
-
-            <p className="mt-4 line-clamp-2 max-w-[52ch] text-[12.5px] leading-relaxed text-white/55 sm:text-[13px]">
-              {hero?.overview ?? "A cinema lobby for the indecisive — find the film that fits tonight."}
-            </p>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              {hero && (
-                <Link
-                  href={`/title/${hero.type}/${hero.id}`}
-                  className="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_16px_40px_-22px_rgba(217,165,102,0.95)] transition hover:bg-accent-2"
-                >
-                  <IconPlay width={13} height={13} fill="currentColor" /> View title
-                </Link>
-              )}
-              <Link
-                href="/pick"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-5 py-2.5 text-[12px] font-medium text-white/85 backdrop-blur transition hover:border-white/30 hover:text-white"
-              >
-                <IconSparkles width={13} height={13} className="text-accent" /> Pick for me
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <aside className="hidden flex-col rounded-[20px] border border-white/[0.07] bg-[#141110] p-4 lg:flex">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Coming up</h2>
-            <Link href="/movies" className="text-[11px] text-accent/80 transition hover:text-accent">
-              All
-            </Link>
-          </div>
-          <div className="mt-3 flex flex-1 flex-col justify-center gap-1">
-            {comingUp.length > 0 ? (
-              comingUp.slice(0, 3).map((item) => <MiniTitleRow key={`${item.type}-${item.id}`} item={item} />)
-            ) : (
-              <p className="px-1 text-[12px] text-white/35">Nothing queued yet.</p>
-            )}
-          </div>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link
+            href="/pick"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_18px_44px_-20px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 sm:px-6"
+          >
+            <IconTicket width={13} height={13} /> Pick Our Movie
+          </Link>
           <Link
             href="/movies"
-            className="mt-3 flex items-center justify-between rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-2.5 text-[11.5px] text-white/70 transition hover:border-accent/35 hover:text-accent"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-5 py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-white/85 backdrop-blur transition hover:border-white/40 hover:text-white sm:px-6"
           >
-            Browse the lobby <IconChevronRight width={13} height={13} />
+            <IconFilm width={13} height={13} /> Explore Films
           </Link>
-        </aside>
-      </div>
-
-      <div className="mx-auto mt-5 max-w-[1400px] px-4 sm:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/35">Find by genre</span>
-          {GENRES.map((g) => (
-            <Link
-              key={g.genre}
-              href={`/movies?genre=${encodeURIComponent(g.genre)}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] px-3.5 py-1.5 text-[11.5px] text-white/70 transition hover:border-accent/40 hover:bg-accent/[0.08] hover:text-white"
-            >
-              <g.icon width={12} height={12} className="text-accent/80" />
-              {g.label}
-            </Link>
-          ))}
-        </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/35">Or start with</span>
-          {CHIPS.map((c) => (
-            <Link
-              key={c.href}
-              href={c.href}
-              className="inline-flex items-center gap-2 rounded-full border border-white/[0.09] bg-white/[0.03] px-3.5 py-1.5 text-[11.5px] text-white/70 transition hover:border-accent/40 hover:bg-accent/[0.08] hover:text-white"
-            >
-              <c.icon width={12} height={12} className="text-accent/80" />
-              {c.label}
-            </Link>
-          ))}
         </div>
       </div>
     </section>
   );
 }
 
-/* -------------------------------------------------------------- advisory */
-
-function PickPanel() {
+function ClubStrip({ hero }: { hero: TitleLite | null }) {
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(120%_100%_at_50%_0%,#2b2216_0%,#151311_62%,#100f0e_100%)] p-5">
-      <div>
-        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-accent/85">
-          <IconSparkles width={12} height={12} /> Can&apos;t decide?
-        </p>
-        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[26px] leading-tight text-white">
-          Pick for Me!
-        </h3>
-        <p className="mt-2 max-w-[190px] text-[12px] leading-relaxed text-white/50">
-          Let us find your perfect movie!
-        </p>
-      </div>
-      <div className="mt-5">
+    <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-4 sm:mt-10">
+      <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-accent/80">
+        Our cinema club
+      </span>
+      <span className="h-px flex-1 bg-white/10" aria-hidden />
+      {hero ? (
         <Link
-          href="/pick"
-          className="flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#171006] transition hover:bg-accent-2"
+          href={`/title/${hero.type}/${hero.id}`}
+          className="group inline-flex min-w-0 shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-white/35 transition hover:text-accent"
         >
-          Pick my movie <IconTicket width={13} height={13} />
+          <span className="max-w-[46vw] truncate normal-case tracking-[0.08em]">
+            <span className="hidden sm:inline">Tonight's feature · </span>
+            {hero.title}
+          </span>
+          <IconChevronRight width={11} height={11} className="transition group-hover:translate-x-0.5" />
         </Link>
-        <div className="mt-4 flex justify-center">
-          <PopcornArt />
+      ) : (
+        <span className="shrink-0 text-[10px] uppercase tracking-[0.18em] text-white/25">Admit two</span>
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- rails */
+
+function RailHeading({
+  title,
+  blurb,
+  href,
+  linkLabel = "See all",
+}: {
+  title: string;
+  blurb?: string;
+  href?: string;
+  linkLabel?: string;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <div className="min-w-0">
+        <h2 className="font-[family-name:var(--font-display)] text-[22px] leading-[1.1] tracking-[-0.01em] text-white sm:text-[28px]">
+          {title}
+        </h2>
+        {blurb && <p className="mt-1 text-[11.5px] leading-relaxed text-white/40 sm:text-[12.5px]">{blurb}</p>}
+      </div>
+      {href && (
+        <Link
+          href={href}
+          className="group inline-flex shrink-0 items-center gap-1 pb-1 text-[11px] text-white/40 transition hover:text-accent"
+        >
+          {linkLabel}
+          <IconChevronRight width={11} height={11} className="transition group-hover:translate-x-0.5" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function HomeRail({ section }: { section: Section }) {
+  if (!section.items.length) return null;
+
+  return (
+    <section>
+      <RailHeading title={section.title} blurb={section.blurb} href={section.href} />
+      <Scroller className="mt-4">
+        {section.items.map((item) => (
+          <RailCard key={`${item.type}-${item.id}`} item={item} />
+        ))}
+      </Scroller>
+    </section>
+  );
+}
+
+function RailCard({ item }: { item: TitleLite }) {
+  return (
+    <Link
+      href={`/title/${item.type}/${item.id}`}
+      className="poster-card group relative block w-[42vw] shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/70 sm:w-[168px] lg:w-[184px]"
+    >
+      <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-[10px] border border-white/[0.08] bg-card">
+        <div className="poster-art absolute inset-0">
+          <Poster item={item} sizes="(max-width: 640px) 42vw, (max-width: 1024px) 168px, 184px" />
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 z-10 -translate-x-[130%] bg-[linear-gradient(115deg,transparent_38%,rgba(255,224,170,0.12)_50%,transparent_62%)] transition-transform duration-[900ms] ease-out group-hover:translate-x-[130%]" />
+        <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(9,7,6,0.55)_70%,rgba(9,7,6,0.92)_100%)]" />
+
+        <div className="poster-reveal absolute inset-x-0 bottom-0 p-3">
+          <p className="line-clamp-2 text-[12.5px] font-semibold leading-tight text-white">{item.title}</p>
+          <p className="mt-0.5 text-[10px] text-white/55">
+            {item.year ?? "—"}
+            {item.genres[0] ? ` · ${item.genres[0]}` : ""}
+          </p>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
-
-function MapPanel() {
-  return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(120%_100%_at_50%_0%,#261c12_0%,#141210_60%,#100f0e_100%)] p-5">
-      <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent/85">Explore with</p>
-        <h3 className="mt-2 font-[family-name:var(--font-display)] text-[24px] leading-tight text-white">Movie Map</h3>
-        <p className="mt-2 max-w-[190px] text-[12px] leading-relaxed text-white/50">
-          Discover connected movies visually!
-        </p>
-      </div>
-      <div className="relative mt-4 h-[86px]">
-        <div className="absolute inset-0 rounded-xl bg-[radial-gradient(70%_70%_at_50%_50%,rgba(217,165,102,0.16),transparent_70%)]" />
-        <div className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent/60 bg-[#171310]" />
-        <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
-        {[
-          "left-3 top-2",
-          "right-4 top-4",
-          "left-6 bottom-1",
-          "right-2 bottom-2",
-          "right-1/2 top-0",
-        ].map((pos, i) => (
-          <span
-            key={pos}
-            className={`absolute ${pos} h-5 w-5 rounded-full border border-white/25 bg-white/[0.06]`}
-            style={{ animationDelay: `${i * 0.4}s` }}
-          />
-        ))}
-      </div>
-      <Link
-        href="/movie-map"
-        className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-accent/60 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-accent transition hover:bg-accent hover:text-[#171006]"
-      >
-        Open Map →
-      </Link>
-    </div>
-  );
-}
-
-function PopcornArt() {
-  return (
-    <div className="relative h-[62px] w-[86px]">
-      <div className="absolute inset-x-2 bottom-0 h-[44px] overflow-hidden rounded-b-[10px] rounded-t-[4px] bg-[repeating-linear-gradient(90deg,#f4efe3_0_8px,#d8443a_8px_16px)]" />
-      <div className="absolute inset-x-1 bottom-[42px] flex justify-between">
-        {Array.from({ length: 7 }).map((_, i) => (
-          <span
-            key={i}
-            className="h-3 w-3 rounded-full bg-[#f7f0dc] shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)]"
-            style={{ transform: `translateY(${i % 2 ? -3 : 0}px)` }}
-          />
-        ))}
-      </div>
-      <span className="absolute -right-1 bottom-1 h-6 w-6 rounded-full bg-[#0d0d0d]/80" />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------ your shelf */
 
 function BecauseYouWatched() {
   const { state, ready } = useStore();
@@ -378,21 +262,46 @@ function BecauseYouWatched() {
   if (!ready || !seed || items.length === 0) return null;
 
   return (
-    <section className="anim-fade-up">
-      <SectionHeading
-        eyebrow="For you"
+    <section>
+      <RailHeading
         title={`Because you watched ${seed.title}`}
-        blurb="Pulled from your own recent tickets — same DNA, different story."
+        blurb="Pulled from your recent tickets — same DNA, different story."
         href={`/movies-like?type=${seed.type}&id=${seed.id}`}
         linkLabel="Tune the matches"
       />
-      <Scroller>
+      <Scroller className="mt-4">
         {items.map((item) => (
-          <div key={`${item.type}-${item.id}`} className="snap-start">
-            <TitleCard item={item} />
-          </div>
+          <RailCard key={`${item.type}-${item.id}`} item={item} />
         ))}
       </Scroller>
     </section>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="mt-8 sm:mt-10">
+      <div className="flex items-center gap-4 border-t border-white/10 pt-4">
+        <Skeleton className="h-2.5 w-28" />
+        <Skeleton className="h-px flex-1" />
+        <Skeleton className="h-2.5 w-20" />
+      </div>
+
+      <div className="mt-8 space-y-9">
+        {[0, 1, 2].map((block) => (
+          <div key={block}>
+            <Skeleton className="h-6 w-44" />
+            <Skeleton className="mt-2 h-3 w-56" />
+            <div className="no-scrollbar mt-4 flex gap-4 overflow-hidden">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="w-[42vw] shrink-0 sm:w-[168px] lg:w-[184px]">
+                  <Skeleton className="aspect-[2/3] w-full rounded-[10px]" />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
