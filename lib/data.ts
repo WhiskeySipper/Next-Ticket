@@ -13,7 +13,7 @@ import type {
 } from "./types";
 import { affinity } from "./affinity";
 import { fetchRatings, omdbConfigured } from "./omdb";
-import { dedupe, GENRE_NAME, GENRES, img, tmdb, tmdbConfigured, toLite } from "./tmdb";
+import { dedupe, GENRES, img, tmdb, tmdbConfigured, toLite } from "./tmdb";
 
 export const live = tmdbConfigured;
 export const ratingsLive = omdbConfigured;
@@ -134,7 +134,7 @@ function sampleRows(): Section[] {
       id: "recs",
       title: "Our Recommendations",
       blurb: "The booth's own shortlist.",
-      href: "/mood-match",
+      href: "/movies",
       items: pick((t) => (t as any)._tags?.includes("emotional") || (t as any)._tags?.includes("mind"), 12),
     },
   ].map((s) => ({ ...s, items: s.items.filter((i) => i.type === (s.id === "tv" || s.id === "anime" ? "tv" : i.type)) }));
@@ -280,7 +280,7 @@ export async function getRows(): Promise<{ configured: boolean; sections: Sectio
       { id: "date", title: "Made for Two", blurb: "Romance, the good kind, and more.", href: "/movies?genre=Romance", items: lites(date) },
       { id: "comfort", title: "Your Next Comfort Watch", blurb: "Cozy films for slow nights.", href: "/movies", items: lites(comfort) },
       { id: "recent", title: "Recently Added", blurb: "Fresh arrivals in the lobby.", href: "/movies", items: lites(recent) },
-      { id: "recs", title: "Our Recommendations", blurb: "The booth's own shortlist.", href: "/mood-match", items: lites(recs) },
+      { id: "recs", title: "Our Recommendations", blurb: "The booth's own shortlist.", href: "/movies", items: lites(recs) },
     ],
   };
 }
@@ -902,219 +902,5 @@ export async function pickMovie(answers: BuilderAnswers): Promise<PickResult> {
   const rotated = [...head.slice(offset), ...head.slice(0, offset), ...pool.slice(5)].slice(0, 5);
 
   return { items: rotated, reasons, relays: [], configured: true, relaxed };
-}
 
-/* ------------------------------------------------------------------ *
- * Mood Match (rule-based, AI-ready)
- * ------------------------------------------------------------------ */
-
-type MoodSignal = { test: RegExp; tags: string[]; genres: number[]; sort?: string; label: string };
-
-const MOOD_SIGNALS: MoodSignal[] = [
-  { test: /mind[- ]?blow|mind[- ]?bend|twist|confus|puzzle|reality|trippy/i, tags: ["mind"], genres: [878, 9648, 53], sort: "vote_average.desc", label: "mind-bending" },
-  { test: /emotional|cry|tears|heartbreak|beautiful|moving|devastat/i, tags: ["emotional"], genres: [18, 10749], sort: "vote_average.desc", label: "emotional" },
-  { test: /romantic|date|love|kiss|couple/i, tags: ["romantic", "date"], genres: [10749], sort: "popularity.desc", label: "romantic" },
-  { test: /thriller|tense|suspense|unexpected ending|serial killer|crime/i, tags: ["twist", "dark"], genres: [53, 9648], sort: "vote_average.desc", label: "thrilling" },
-  { test: /laugh|funny|comedy|hilarious|light/i, tags: ["funny", "feelgood"], genres: [35], sort: "popularity.desc", label: "funny" },
-  { test: /interstellar|space|sci[- ]?fi|science fiction|future/i, tags: ["mind"], genres: [878], sort: "vote_average.desc", label: "sci-fi" },
-  { test: /scary|horror|frighten|creepy|terror/i, tags: ["scary"], genres: [27], sort: "popularity.desc", label: "scary" },
-  { test: /comfort|cosy|cozy|gentle|warm|healing|calm/i, tags: ["comfort"], genres: [35, 10751, 16], sort: "vote_average.desc", label: "comforting" },
-  { test: /action|exciting|adrenaline|fast|adventure/i, tags: ["adventure", "intense"], genres: [28, 12], sort: "popularity.desc", label: "exciting" },
-  { test: /dark|bleak|disturbing|gritty|crime/i, tags: ["dark"], genres: [80, 53], sort: "vote_average.desc", label: "dark" },
-  { test: /anime|animated|animation|ghibli/i, tags: ["anime"], genres: [16], sort: "popularity.desc", label: "animated" },
-  { test: /family|kids|children/i, tags: ["family"], genres: [10751, 16], sort: "popularity.desc", label: "family-friendly" },
-];
-
-export function interpretMood(q: string) {
-  const signals = MOOD_SIGNALS.filter((s) => s.test.test(q));
-  const rawLiked = /(?:like|similar to)\s+([^.,;!?]{3,60})/i.exec(q)?.[1] ?? "";
-  const liked = rawLiked.split(/\b(?:but|that|which|with|and|more|less|instead|please|tonight)\b/i)[0].trim();
-  const negative = /more emotional|less (action|violent)/i.test(q);
-  return {
-    signals,
-    likedTitle: liked && !/^(something|anything|a movie|a film|this|that|it)$/i.test(liked) ? liked : null,
-    labels: signals.map((s) => s.label),
-    negative,
-  };
-}
-
-export async function moodMatch(q: string, exclude: number[] = []): Promise<{
-  items: SimilarItem[];
-  interpretation: string[];
-  configured: boolean;
-}> {
-  const reading = interpretMood(q);
-  const labels = reading.labels.length ? reading.labels : ["open to anything"];
-  const interpretation = [`Reading this as: ${labels.join(" + ")}`];
-
-  if (!live) {
-    await ensureSample();
-    const { sampleTitles } = await import("./sample");
-    const tags = reading.signals.flatMap((s) => s.tags);
-    const scored = sampleTitles
-      .filter((t) => !exclude.includes(t.id))
-      .map((t) => {
-        const tTags: string[] = (t as any)._tags ?? [];
-        const overlap = tTags.filter((x) => tags.includes(x)).length;
-        return { t, score: overlap * 2 + (t.id % 5) / 10 };
-      })
-      .filter((s) => s.score > 0)
-      .sort((a, b) => b.score - a.score);
-    return {
-      items: scored.slice(0, 8).map((s) => ({
-        ...(s.t as TitleLite),
-        why: [labels.includes("mind-bending") ? "Built to bend your sense of what's real" : `Fits a ${labels[0]} night`],
-        score: s.score,
-      })),
-      interpretation,
-      configured: false,
-    };
-  }
-
-  type Row = { lite: TitleLite; why: string[]; score: number };
-  const picked = new Map<string, Row>();
-  const push = (lite: TitleLite, why: string[], score: number) => {
-    if (exclude.includes(lite.id)) return;
-    const key = `${lite.type}:${lite.id}`;
-    if (picked.has(key)) return;
-    picked.set(key, { lite, why: why.slice(0, 3), score });
-  };
-
-  const mainGenres = Array.from(new Set(reading.signals.flatMap((s) => s.genres))).slice(0, 3);
-  // "Cosy" and "family" are about tone, so the heavy shelves stay out.
-  const gentleIntent = reading.signals.some((s) => s.label === "comforting" || s.label === "family-friendly");
-  const HARSH = ["Horror", "Thriller", "Crime", "War", "Action"];
-
-  // A named film is the strongest brief there is: start from its real neighbourhood.
-  if (reading.likedTitle) {
-    const found = await safe(tmdb<any>("/search/multi", { query: reading.likedTitle, include_adult: false }, 3600), {
-      results: [],
-    });
-    const seed = (found.results ?? []).find((r: any) => r.media_type === "movie" || r.media_type === "tv");
-    if (seed) {
-      const seedType: MediaType = seed.media_type === "tv" ? "tv" : "movie";
-      const neighbourhood = await affinity(seedType, seed.id, { limit: 30 });
-      if (neighbourhood) {
-        // The mood is still the brief: "like Interstellar but more emotional"
-        // must not hand back pure action just because it shares a filmmaker.
-        const moodGenreNames = new Set(
-          mainGenres.map((g) => GENRE_NAME.get(g)).filter((name): name is string => Boolean(name)),
-        );
-        const genreHits = (genres: string[]) => genres.filter((g) => moodGenreNames.has(g)).length;
-        // A shared co-star is not "like this film"; keep the answer thematic.
-        const relevant = neighbourhood.items.filter((item) => !(item.why[0] ?? "").startsWith("With "));
-        const fitsMood = relevant.filter((item) => !moodGenreNames.size || genreHits(item.genres) > 0);
-        const pool = fitsMood.length >= 4 ? fitsMood : relevant.length ? relevant : neighbourhood.items;
-        const ordered = [...pool].sort(
-          (a, b) =>
-            genreHits(b.genres) - genreHits(a.genres) ||
-            Number(b.tier === "signal") - Number(a.tier === "signal") ||
-            b.score - a.score,
-        );
-        // Genre fit outranks raw neighbourhood score: the mood words are the brief.
-        for (const item of ordered.slice(0, 14)) {
-          push(
-            item,
-            [...item.why.slice(0, 2), `In the orbit of ${neighbourhood.vector.title}`],
-            item.score + 2 + genreHits(item.genres) * 3.5,
-          );
-        }
-        interpretation.push(`Seeded from ${neighbourhood.vector.title}`);
-      }
-    }
-  }
-
-  if (picked.size < 10) {
-    const wantsAcclaim = /mind|twist|dark|bleak|disturb/i.test(q);
-    const params: Record<string, string | number> = {
-      // A mood is a feeling, not a release calendar: rank by how well a film is
-      // liked, and keep unreleased titles out of the answer.
-      sort_by: "vote_average.desc",
-      "vote_average.gte": wantsAcclaim ? 7.4 : 7,
-      "vote_count.gte": wantsAcclaim ? 1500 : 800,
-      "primary_release_date.lte": new Date().toISOString().slice(0, 10),
-      page: 1,
-    };
-    if (mainGenres.length) params.with_genres = mainGenres.slice(0, 2).join("|");
-
-    const strict = await safe(tmdb<any>("/discover/movie", params, 300), { results: [] });
-    for (const r of strict.results ?? []) {
-      const genreHits = (r.genre_ids ?? []).filter((g: number) => mainGenres.includes(g)).length;
-      if (mainGenres.length && genreHits === 0) continue;
-      const lite = toLite(r, "movie");
-      if (gentleIntent && lite.genres.some((g) => HARSH.includes(g))) continue;
-      const shelf = lite.genres.slice(0, 2).join(" · ");
-      const readingLabel = reading.labels[0] ?? "mood";
-      push(
-        lite,
-        [
-          shelf ? `${shelf} — the shelf for a ${readingLabel} night` : `Fits a ${readingLabel} night`,
-          `Matched your "${readingLabel}" note`,
-          ...((lite.vote ?? 0) >= 7.5 ? [`Well loved (${lite.vote}/10 on TMDB)`] : []),
-        ],
-        genreHits * genreHits * 3 + (lite.vote ?? 0) + Math.min(1.5, (lite.votes ?? 0) / 8000),
-      );
-    }
-  }
-
-  if (picked.size === 0 && mainGenres.length) {
-    const relaxedRes = await safe(
-      tmdb<any>(
-        "/discover/movie",
-        {
-          with_genres: mainGenres.slice(0, 3).join("|"),
-          sort_by: "vote_average.desc",
-          "vote_count.gte": 500,
-          "vote_average.gte": 6.8,
-          page: 1,
-        },
-        300,
-      ),
-      { results: [] },
-    );
-    for (const r of relaxedRes.results ?? []) {
-      push(toLite(r, "movie"), [`Matched your "${reading.labels[0] ?? "mood"}" note`], r.vote_average ?? 0);
-    }
-    interpretation.push("No exact match, so I widened the genre net.");
-  }
-  if (picked.size === 0) {
-    const broad = await safe(
-      tmdb<any>("/discover/movie", { sort_by: "vote_average.desc", "vote_count.gte": 3000 }, 300),
-      { results: [] },
-    );
-    for (const r of broad.results ?? []) {
-      push(toLite(r, "movie"), ["A safe pair of hands while I learn this mood"], r.vote_average ?? 0);
-    }
-    interpretation.push("Falling back to the most acclaimed titles while I learn this mood.");
-  }
-
-  // One filmmaker shouldn't fill the answer; after three of them the rest step back.
-  // Sequels and part-twos are one shelf, not twelve recommendations.
-  const baseTitle = (title: string) =>
-    title
-      .toLowerCase()
-      .split(/[:\u2013(]/)[0]
-      .replace(/\b(part|chapter|vol)\.?\s*[ivx\d]+\b/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  const seenBase = new Set<string>();
-  let seenDirector = 0;
-  const items: SimilarItem[] = Array.from(picked.values())
-    .filter((row) => {
-      const key = baseTitle(row.lite.title);
-      if (seenBase.has(key)) return false;
-      seenBase.add(key);
-      return true;
-    })
-    .sort((a, b) => b.score - a.score)
-    .map((row) => {
-      if (!(row.why[0] ?? "").startsWith("Same filmmaker")) return row;
-      seenDirector += 1;
-      return seenDirector > 3 ? { ...row, score: row.score - (seenDirector - 3) * 1.3 } : row;
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 12)
-    .map((r) => ({ ...r.lite, why: r.why, score: r.score }));
-
-  return { items, interpretation, configured: true };
 }

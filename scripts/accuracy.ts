@@ -21,7 +21,7 @@ try {
 }
 
 const { affinity } = await import("../lib/affinity");
-const { getMap, getSimilar, moodMatch, pickMovie } = await import("../lib/data");
+const { getMap, getSimilar, pickMovie } = await import("../lib/data");
 
 type Failure = { check: string; detail: string };
 const failures: Failure[] = [];
@@ -189,22 +189,6 @@ for (const seed of [SEEDS[0], SEEDS[1], SEEDS[4]]) {
   if (unmatched.length) fail("Pick For Me", `mood/story picks outside the asked shelves: ${unmatched.map((i) => i.title).join(", ")}`);
 
   rows.push(`Pick For Me      horror: ${horror.items.map((i) => i.title).join(", ")}`);
-}
-
-/* ------------------------------------------------------------------ *
- * 5. Mood Match resolves a named film instead of guessing
- * ------------------------------------------------------------------ */
-
-{
-  const mood = await moodMatch("something like Interstellar but more emotional", []);
-  if (mood.items.length === 0) fail("Mood Match", "no items");
-  if (!mood.interpretation.some((line) => line.includes("Seeded from"))) {
-    fail("Mood Match", `did not resolve the seed (${mood.interpretation.join(" | ")})`);
-  }
-  if (mood.items.some((i) => i.id === 157336)) fail("Mood Match", "seed included");
-  const reasoned = mood.items.filter((i) => (i.why ?? []).length > 0).length;
-  if (reasoned < mood.items.length) fail("Mood Match", "some items have no reason");
-  rows.push(`Mood Match       ${mood.items.length} items — ${mood.items.slice(0, 4).map((i) => i.title).join(", ")}`);
 }
 
 /* ------------------------------------------------------------------ *

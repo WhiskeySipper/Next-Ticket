@@ -25,7 +25,6 @@ export const WORLD_MOVIES_NAV: NavItem = {
 export const DISCOVER_NAV: NavItem[] = [
   { label: "Movies Like", href: "/movies-like", note: "Because you loved that one" },
   { label: "Movie Map", href: "/movie-map", note: "Follow the connections" },
-  { label: "Mood Match", href: "/mood-match", note: "Describe the feeling" },
   { label: "Pick For Me", href: "/pick", note: "Let the booth decide" },
   WORLD_MOVIES_NAV,
 ];
