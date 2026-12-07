@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0d0b09;
+  --color-ink-2: #131010;
+  --color-card: #181512;
+  --color-card-2: #201b17;
+  --color-accent: #d9a566;
+  --color-accent-2: #eccb98;
+  --color-muted: #a79c90;
+  --color-line: #2b2521;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), ui-serif, Georgia, "Times New Roman", serif;
+
+  --radius-card: 14px;
+}
+
+/* base layer, so border utilities (border-transparent, border-white/10 …) can
+   still override the default — unlayered rules beat every @layer. */
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #0d0b09;
+}
+
+body {
+  /* No background of its own: the glow below sits at z-index -1, i.e. under
+     body's paint layer, and html already carries the #0d0b09 colour. */
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* The warm glow stays put while the page scrolls. A fixed pseudo-element does
+   that on its own compositor layer; `background-attachment: fixed` made the
+   browser repaint the whole page on every scroll frame. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(60% 34% at 78% -6%, rgba(120, 84, 52, 0.16) 0%, transparent 70%),
+    radial-gradient(46% 30% at 4% 2%, rgba(84, 62, 44, 0.12) 0%, transparent 74%);
+  background-repeat: no-repeat;
+}
+
+::selection {
+  background: #d9a566;
+  color: #0d0b09;
+}
+
+/* thin cinematic scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0b0b;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2825;
+  border-radius: 999px;
+  border: 2px solid #0b0b0b;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3632;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---- ticket language ------------------------------------------------ */
+
+/* punched perforation strip */
+@utility perf {
+  background-image: radial-gradient(circle at center, #0d0b09 3.2px, transparent 3.4px);
+  background-size: 14px 100%;
+  background-repeat: repeat-x;
+}
+
+@utility ticket-notch {
+  mask-image:
+    radial-gradient(circle at 0 50%, transparent 14px, #000 14.5px),
+    radial-gradient(circle at 100% 50%, transparent 14px, #000 14.5px);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  }
+}
+
+@utility hover-lift {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 24px 60px -20px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(245, 170, 53, 0.22);
+  }
+}
+
+@utility card-grad {
+  background:
+    radial-gradient(120% 100% at 60% 0%, #221d18 0%, #161311 55%, #12100e 100%);
+}
+
+@keyframes nt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes nt-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes nt-pop {
+  0% {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes nt-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--r, 0deg));
+  }
+}
+@keyframes nt-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility anim-fade-up {
+  animation: nt-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility anim-pop {
+  animation: nt-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility anim-float {
+  animation: nt-float 7s ease-in-out infinite;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #171615;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  animation: nt-shimmer 1.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- posters: warm cinema light on hover -----------------------------
+   One shared treatment for every poster tile on the site. Plain CSS (outside
+   Tailwind's layers) so it cleanly replaces the per-component border/shadow
+   utilities, without touching artwork colours beyond a 1.035 scale. */
+
+.poster-tile {
+  transition:
+    box-shadow 300ms ease,
+    border-color 300ms ease,
+    filter 300ms ease;
+}
+
+.poster-tile .poster-art {
+  transition: transform 300ms ease;
+  transform-origin: center;
+}
+
+.poster-tile .poster-veil {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.poster-tile .poster-reveal {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+
+.poster-caption {
+  transition: opacity 300ms ease;
+}
+
+@media (hover: hover) {
+  /* the rest of the wall settles back a touch so the lit poster leads */
+  body:has(.poster-tile:hover) .poster-tile:not(:hover) {
+    filter: brightness(0.74);
+  }
+  body:has(.poster-tile:hover) .poster-card:not(:has(.poster-tile:hover)) .poster-caption {
+    opacity: 0.62;
+  }
+
+  .poster-tile:hover {
+    border-color: rgba(245, 170, 53, 0.42);
+    box-shadow:
+      0 0 0 1px rgba(245, 170, 53, 0.16),
+      0 0 24px rgba(245, 170, 53, 0.1),
+      0 20px 46px -20px rgba(245, 170, 53, 0.28),
+      0 16px 34px -26px rgba(0, 0, 0, 0.85);
+  }
+  .poster-tile:hover .poster-art {
+    transform: scale(1.035);
+  }
+  .poster-tile:hover .poster-veil {
+    opacity: 1;
+  }
+  .poster-tile:hover .poster-reveal {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .poster-card:has(.poster-tile:hover) .poster-caption {
+    opacity: 0;
+  }
+}
+
+/* touch: same light, held while the finger is down */
+@media (hover: none) {
+  .poster-tile:active {
+    border-color: rgba(245, 170, 53, 0.42);
+    box-shadow:
+      0 0 0 1px rgba(245, 170, 53, 0.16),
+      0 16px 38px -20px rgba(245, 170, 53, 0.26);
+  }
+  .poster-tile:active .poster-art {
+    transform: scale(1.035);
+  }
+  .poster-tile:active .poster-veil {
+    opacity: 1;
+  }
+  .poster-tile:active .poster-reveal {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-tile,
+  .poster-tile .poster-art,
+  .poster-tile .poster-veil,
+  .poster-tile .poster-reveal,
+  .poster-caption {
+    transition: none;
+  }
+}
