@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
 import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicket } from "./icons";
 import { MovieverseModal } from "./movieverse";
+import { StudioLogo, StudioWhitenFilter } from "./studio-logo";
 import { TitleCard } from "./title-card";
 import { Scroller } from "./row";
 import { SectionHeading, Skeleton } from "./ui";
@@ -318,6 +319,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
             {/* metadata cards + studios */}
             <div className="flex flex-col gap-2.5">
+              <StudioWhitenFilter />
               <div className="grid grid-cols-2 gap-2.5">
                 <MetaCard icon="clock" label="Runtime" value={runtime ?? "—"} />
                 <MetaCard icon="globe" label="Language" value={language ?? "—"} />
@@ -328,13 +330,11 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                 <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
                   {productionCompanies.map((company) =>
                     company.logo ? (
-                      <img
+                      <StudioLogo
                         key={company.name}
                         src={company.logo}
-                        alt={company.name}
-                        title={company.name}
-                        loading="lazy"
-                        className="h-8 w-auto max-w-full shrink-0 object-contain object-left opacity-95"
+                        name={company.name}
+                        className="h-8 w-auto max-w-full object-contain object-left opacity-95"
                       />
                     ) : (
                       <span

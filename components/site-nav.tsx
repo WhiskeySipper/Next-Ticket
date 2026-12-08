@@ -5,15 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DISCOVER_NAV, PERSONAL_NAV, PRIMARY_NAV, WORLD_MOVIES_NAV } from "@/lib/brand";
 import type { NavItem } from "@/lib/brand";
-import { IconClose, IconMenu, IconSearch, IconTicket } from "./icons";
+import { IconClose, IconMenu, IconSearch } from "./icons";
 import { SearchDialog } from "./search-dialog";
+import { TicketMark } from "./ticket-mark";
 import { useIdentity } from "./identity";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="NEXT TICKET home">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-[#171006] shadow-[0_8px_24px_-10px_rgba(217,165,102,0.9)] transition group-hover:rotate-3">
-        <IconTicket width={17} height={17} strokeWidth={1.9} />
+      <span className="grid h-8 w-8 place-items-center transition duration-300 group-hover:-rotate-6">
+        <TicketMark className="h-[26px] w-[26px] drop-shadow-[0_6px_14px_rgba(240,180,95,0.35)]" />
       </span>
       <span className="flex flex-col leading-none">
         <span className="font-[family-name:var(--font-display)] text-[16px] font-semibold tracking-[0.01em] text-white">

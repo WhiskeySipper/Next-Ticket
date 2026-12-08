@@ -198,22 +198,18 @@ export function WorldMoviesView() {
   const label = hoverCountry ?? country;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-8 sm:px-6">
+    <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-5 sm:px-6">
       <header className="max-w-3xl">
         <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent/80">
           <IconFilm width={13} height={13} /> Movie Globe
         </p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(32px,4.6vw,52px)] font-medium leading-[1.02] tracking-[-0.015em] text-white">
-          Cinema has a map.
-        </h1>
-        <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-white/45">
-          Spin the globe, pick a country, and see the films it made. Posters hang where they were produced — never where
-          they happened to be shot.
-        </p>
+        {/* The visible headline was removed for space; screen readers and search
+            still get a page heading. sr-only keeps it out of the layout. */}
+        <h1 className="sr-only">Movie Globe — films by production country</h1>
       </header>
 
       {/* filters */}
-      <div className="mt-6 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         {WORLD_SORTS.map((s) => (
           <button
             key={s.id}
@@ -261,12 +257,12 @@ export function WorldMoviesView() {
         </label>
       </div>
 
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         {/* globe */}
         <section className="min-w-0">
           <div
             ref={stageRef}
-            className="relative h-[440px] overflow-hidden rounded-[20px] border border-white/[0.07] bg-[radial-gradient(70%_70%_at_50%_45%,#171310_0%,#0b0908_72%)] sm:h-[520px] lg:h-[600px]"
+            className="relative h-[440px] overflow-hidden rounded-[20px] border border-white/[0.07] bg-[radial-gradient(70%_70%_at_50%_45%,#171310_0%,#0b0908_72%)] sm:h-[520px] lg:h-[clamp(360px,calc(100dvh-170px),720px)]"
           >
             <div className="absolute inset-0 bg-[radial-gradient(60%_50%_at_50%_10%,rgba(245,170,53,0.09),transparent_65%)]" />
 
