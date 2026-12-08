@@ -214,79 +214,113 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
             <IconChevronLeft width={13} height={13} /> Back to the lobby
           </Link>
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_318px]">
-            {/* animated title */}
+          {/* title */}
+          <div className="mt-5 text-center">
+            <h1 className="anim-fade-up font-[family-name:var(--font-display)] text-[clamp(44px,7vw,88px)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+              {detail.title}
+            </h1>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+            {/* left: meta + actions */}
             <div className="min-w-0">
-              <h1 className="anim-fade-up font-[family-name:var(--font-display)] text-[clamp(40px,6vw,72px)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
-                {detail.title}
-              </h1>
-
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-white/55">
-                <span>{detail.year ?? "Year unavailable"}</span>
-                {runtime && <span className="text-white/20">·</span>}
-                {runtime && <span>{runtime}</span>}
-                {detail.certification && <span className="text-white/20">·</span>}
-                {detail.certification && (
-                  <span className="rounded border border-white/20 px-1.5 py-0.5 text-[10px] text-white/70">
-                    {detail.certification}
-                  </span>
-                )}
-                {detail.type === "tv" && detail.seasons && (
-                  <>
-                    <span className="text-white/20">·</span>
-                    <span>
-                      {detail.seasons} season{detail.seasons > 1 ? "s" : ""}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              {/* genres */}
+              <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
                 {detail.genres.map((g) => (
-                  <Link
+                  <span
                     key={g}
-                    href={`/movies?genre=${encodeURIComponent(g)}`}
-                    className="rounded-md border border-white/12 bg-white/[0.03] px-2.5 py-1 text-[11px] text-white/70 transition hover:border-accent/45 hover:text-accent"
+                    className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[11px] text-white/80"
                   >
                     {g}
-                  </Link>
+                  </span>
                 ))}
               </div>
 
-              <dl className="mt-4 space-y-1.5 text-[12.5px]">
-                <div className="flex gap-1.5">
-                  <dt className="text-white/40">Director:</dt>
-                  <dd className="text-white/80">{detail.director ?? detail.creators.join(", ") ?? "Not available"}</dd>
-                </div>
-                {castLine && (
-                  <div className="flex gap-1.5">
-                    <dt className="text-white/40">Cast:</dt>
-                    <dd className="line-clamp-1 text-white/80">{castLine}</dd>
-                  </div>
-                )}
-              </dl>
-
-              <p className="mt-3 line-clamp-2 max-w-2xl text-[12.5px] leading-relaxed text-white/55">
-                {detail.overview || "No synopsis is available from the metadata provider for this title."}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              {/* action row */}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <button
+                  onClick={() => setTrailerOpen((v) => !v)}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-[12px] font-bold text-black transition hover:bg-white/90"
+                >
+                  <IconPlay width={13} height={13} fill="currentColor" />
+                  Play
+                </button>
+                <button
+                  onClick={() => {
+                    const mv = document.querySelector("[data-movieverse]");
+                    if (mv) (mv as HTMLElement).scrollIntoView({ behavior: "smooth" });
+                  }}
+                  aria-label="Add to Movieverse"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
                 {detail.trailer && (
-                  <button
-                    onClick={() => setTrailerOpen((v) => !v)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-[12px] font-bold uppercase tracking-[0.06em] text-[#171006] transition hover:bg-accent-2"
+                  <a
+                    href={`https://www.youtube.com/watch?v=${detail.trailer.key}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Download / open trailer"
+                    className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
                   >
-                    <IconPlay width={13} height={13} fill="currentColor" />
-                    {trailerOpen ? "Hide trailer" : "Watch trailer"}
-                  </button>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                  </a>
                 )}
                 <button
                   onClick={share}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-4 py-2.5 text-[12px] font-medium text-white/80 transition hover:border-white/25 hover:text-white"
+                  aria-label="Share"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
                 >
-                  <IconShare width={13} height={13} /> Share
+                  <IconShare width={13} height={13} />
                 </button>
               </div>
+
+              {/* metadata line */}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/70 lg:justify-start">
+                <span className="inline-flex items-center gap-1">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-accent"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+                  <span className="font-medium text-white">
+                    {detail.ratings.imdb.score !== null
+                      ? detail.ratings.imdb.score.toFixed(1)
+                      : detail.vote !== null
+                      ? detail.vote.toFixed(1)
+                      : "—"}
+                  </span>
+                  <span className="text-white/40">/10</span>
+                </span>
+                {detail.year && <span className="text-white/30">·</span>}
+                {detail.year && <span>{detail.year}</span>}
+                {runtime && <span className="text-white/30">·</span>}
+                {runtime && <span>{runtime}</span>}
+                {detail.certification && <span className="text-white/30">·</span>}
+                {detail.certification && (
+                  <span className="rounded border border-white/25 px-1.5 py-0.5 text-[10px] text-white/75">
+                    {detail.certification}
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-1 text-[11px] text-white/45">Director: {detail.director ?? detail.creators.join(", ") ?? "Not available"}</p>
+
+              <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-white/65">
+                {detail.overview || "No synopsis is available from the metadata provider for this title."}
+              </p>
+
+              {/* stream banner */}
+              {detail.providers.length > 0 && (
+                <a
+                  href={detail.providers[0].link ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 transition hover:border-accent/40"
+                >
+                  <div>
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">Also stream on</p>
+                    <p className="text-[13px] font-medium text-white">{detail.providers[0].name}</p>
+                  </div>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/50"><path d="M7 17L17 7M17 7H7M17 7v10" /></svg>
+                </a>
+              )}
 
               {trailerOpen && detail.trailer && (
                 <div className="anim-fade-up mt-4 overflow-hidden rounded-xl border border-white/10 bg-black">
@@ -303,12 +337,38 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
               )}
             </div>
 
-            {/* ratings */}
-            <RatingsPanel detail={detail} />
+            {/* right: metadata cards */}
+            <div className="flex flex-col gap-3">
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="flex items-center gap-2 text-white/45">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                  <span className="text-[10px] uppercase tracking-[0.18em]">Runtime</span>
+                </div>
+                <p className="mt-1.5 text-[14px] font-medium text-white">{runtime ?? "—"}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="flex items-center gap-2 text-white/45">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                  <span className="text-[10px] uppercase tracking-[0.18em]">Released</span>
+                </div>
+                <p className="mt-1.5 text-[14px] font-medium text-white">
+                  {detail.releaseDate
+                    ? new Date(detail.releaseDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+                    : detail.year ?? "—"}
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                <div className="flex items-center gap-2 text-white/45">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
+                  <span className="text-[10px] uppercase tracking-[0.18em]">Language</span>
+                </div>
+                <p className="mt-1.5 text-[14px] font-medium text-white">{language ?? "—"}</p>
+              </div>
+            </div>
           </div>
 
           {/* movieverse bar */}
-          <div className="mt-5">
+          <div className="mt-5" data-movieverse>
             <MovieverseCTA
               full
               item={{
@@ -324,6 +384,28 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
           </div>
 
           {/* tabs */}
+          {/* cast scroller */}
+          {detail.cast.length > 0 && (
+            <section className="mt-8">
+              <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Cast</h2>
+              <Scroller>
+                {detail.cast.map((c) => (
+                  <div key={c.name} className="snap-start w-[92px] shrink-0 text-center">
+                    {c.profile ? (
+                      <img src={c.profile} alt={c.name} className="mx-auto h-16 w-16 rounded-full object-cover border border-white/10" />
+                    ) : (
+                      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/10 text-[12px] font-semibold text-white/60">
+                        {c.name.slice(0, 2).toUpperCase()}
+                      </span>
+                    )}
+                    <p className="mt-2 truncate text-[11px] font-medium text-white/85">{c.name}</p>
+                    {c.character && <p className="truncate text-[9.5px] text-white/40">{c.character}</p>}
+                  </div>
+                ))}
+              </Scroller>
+            </section>
+          )}
+
           <div className="mt-7 border-b border-white/10">
             <div className="no-scrollbar flex gap-6 overflow-x-auto">
               {TABS.map((t) => (
