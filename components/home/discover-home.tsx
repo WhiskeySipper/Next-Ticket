@@ -92,7 +92,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
 function HomeHero() {
   return (
-    <section className="relative -mt-16 flex min-h-[500px] flex-col justify-end overflow-hidden sm:min-h-[560px] lg:min-h-[590px]">
+    <section className="relative -mt-16 flex min-h-[440px] flex-col justify-end overflow-hidden sm:min-h-[480px] lg:min-h-[500px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/hero-cinema.svg"
@@ -105,7 +105,7 @@ function HomeHero() {
       <div className="absolute inset-0 bg-[radial-gradient(65%_70%_at_76%_38%,rgba(245,170,53,0.22),transparent_66%)]" />
       <div className="grain pointer-events-none absolute inset-0 opacity-[0.22]" />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-9 pt-8 sm:px-6 sm:pb-12 sm:pt-12">
         <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.27em] text-accent-2">
           <IconTicket width={12} height={12} /> Next Ticket · Admit two
         </p>
@@ -115,11 +115,11 @@ function HomeHero() {
           <span className="block italic text-accent-2">a good story.</span>
         </h1>
 
-        <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/70 sm:text-[15px]">
+        <p className="mt-2 max-w-md text-[14px] leading-relaxed text-white/70 sm:text-[15px]">
           Find the film you&apos;ll both love.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <Link
             href="/pick"
             className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_12px_34px_-17px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 sm:px-6"
