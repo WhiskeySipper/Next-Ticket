@@ -201,7 +201,7 @@ export function WorldMoviesView() {
     <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-8 sm:px-6">
       <header className="max-w-3xl">
         <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent/80">
-          <IconFilm width={13} height={13} /> World Movies
+          <IconFilm width={13} height={13} /> Movie Globe
         </p>
         <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(32px,4.6vw,52px)] font-medium leading-[1.02] tracking-[-0.015em] text-white">
           Cinema has a map.

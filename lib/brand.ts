@@ -17,7 +17,7 @@ export const PRIMARY_NAV: NavItem[] = [
 ];
 
 export const WORLD_MOVIES_NAV: NavItem = {
-  label: "World Movies",
+  label: "Movie Globe",
   href: "/world-movies",
   note: "Cinema on a globe",
 };

@@ -86,6 +86,8 @@ export function SiteNav() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const home = pathname === "/";
+  // Title pages run their trailer edge-to-edge; the chrome would only get in the way.
+  const immersive = pathname.startsWith("/title/");
 
   // Compact glassy styling for the homepage; standard styling elsewhere.
   const header = home
@@ -101,22 +103,26 @@ export function SiteNav() {
         spacer: "h-12",
       }
     : {
-        bar: scrolled ? "border-b border-white/8 bg-[#0d0b09]/92 backdrop-blur-xl" : "border-b border-white/[0.06]",
-        height: "h-[64px]",
+        bar: scrolled
+          ? "border-b border-white/[0.07] bg-[#0d0b09]/90 backdrop-blur-xl"
+          : "bg-[linear-gradient(180deg,rgba(13,11,9,0.72)_0%,rgba(13,11,9,0.28)_70%,transparent_100%)]",
+        height: "h-14",
         control: "h-8 w-8",
         profile: "h-8 w-8 text-[10px]",
-        menuHeight: "h-[64px]",
-        viewport: "h-[calc(100vh-64px)]",
-        spacer: "h-[64px]",
+        menuHeight: "h-14",
+        viewport: "h-[calc(100vh-56px)]",
+        spacer: "h-14",
       };
+
+  if (immersive) return null;
 
   return (
     <>
       <header className={`fixed inset-x-0 top-0 z-[100] transition-all duration-300 ${header.bar}`}>
-        <div className={`mx-auto flex ${header.height} max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6`}>
-          <BrandMark compact={home} />
+        <div className={`relative mx-auto flex ${header.height} max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6`}>
+          <BrandMark compact />
 
-          <nav className="hidden items-center lg:flex">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center lg:flex">
             {PRIMARY_NAV.map((item) => (
               <NavLink key={item.href} item={item} active={isActive(item.href)} compact={home} />
             ))}
@@ -125,15 +131,6 @@ export function SiteNav() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setSearch(true)}
-              className={`grid ${header.control} place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white`}
-              aria-label="Search NEXT TICKET"
-              title="Search (⌘K)"
-            >
-              <IconSearch width={16} height={16} />
-            </button>
-
             <Link
               href="/profile"
               className={`relative grid ${header.profile} place-items-center overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(150deg,#4a3a28,#1b1714)] font-bold text-white/85 transition hover:border-accent/50`}

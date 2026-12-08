@@ -140,7 +140,10 @@ export const IconEye = (p: P) => (
 );
 export const IconShare = (p: P) => (
   <svg {...base(p)}>
-    <path d="M12 16V4M8 8l4-4 4 4M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+    <circle cx="18" cy="5" r="2.6" />
+    <circle cx="6" cy="12" r="2.6" />
+    <circle cx="18" cy="19" r="2.6" />
+    <path d="m8.4 10.7 7.2-4.2M8.4 13.3l7.2 4.2" />
   </svg>
 );
 export const IconFilm = (p: P) => (

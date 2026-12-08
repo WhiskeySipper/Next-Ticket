@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
-import { IconChevronLeft, IconExternal, IconPlay, IconShare } from "./icons";
-import { MovieverseCTA } from "./movieverse";
+import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicket } from "./icons";
+import { MovieverseModal } from "./movieverse";
 import { TitleCard } from "./title-card";
 import { Scroller } from "./row";
 import { SectionHeading, Skeleton } from "./ui";
@@ -35,54 +35,47 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export function TitleDetailView({ detail }: { detail: TitleDetail }) {
-  const { recordView } = useStore();
+  const { recordView, hasVerse } = useStore();
   const toast = useToast();
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [tab, setTab] = useState<TabId>("about");
   const [bgMuted, setBgMuted] = useState(true);
   const [bgPaused, setBgPaused] = useState(false);
-  const [playerReady, setPlayerReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [verseOpen, setVerseOpen] = useState(false);
   const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
     recordView(detail);
   }, [detail.id, detail.type]);
 
-  // Track when the background YouTube player is ready so unmute commands
-  // aren't dropped. Also reset readiness when the trailer changes.
+  // YouTube's postMessage API ignores a command until the player has been told
+  // to listen, and every command must carry the same id as the handshake. Both
+  // are sent on each interaction (plus two retries) so a slow player boot or a
+  // late handshake can't swallow the click.
+  const playerCommand = (func: string) => {
+    const win = bgIframeRef.current?.contentWindow;
+    if (!win) return;
+    const send = () => {
+      win.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+      win.postMessage(JSON.stringify({ event: "command", func, args: [], id: 1 }), "*");
+    };
+    send();
+    window.setTimeout(send, 350);
+    window.setTimeout(send, 900);
+  };
+
+  // Reset the control state when the trailer changes and keep nudging the
+  // player to listen for the first few seconds of its life.
   useEffect(() => {
-    setPlayerReady(false);
     setBgPaused(false);
-    const onMessage = (e: MessageEvent) => {
-      const origin = e.origin || "";
-      if (!origin.includes("youtube.com") && !origin.includes("youtube-nocookie.com")) return;
-      let data: any = e.data;
-      if (typeof data === "string") {
-        try {
-          data = JSON.parse(data);
-        } catch {
-          return;
-        }
-      }
-      if (data && (data.event === "onReady" || data.event === "onStateChange")) {
-        setPlayerReady(true);
-      }
-    };
-    window.addEventListener("message", onMessage);
-    // Handshake so the embedded player accepts postMessage commands.
-    const hs = window.setTimeout(() => {
-      bgIframeRef.current?.contentWindow?.postMessage(
-        JSON.stringify({ event: "listening", id: 1 }),
-        "*"
-      );
-    }, 600);
-    // Optimistic fallback: enable the controls even if no ready event arrives.
-    const t = window.setTimeout(() => setPlayerReady(true), 1500);
-    return () => {
-      window.removeEventListener("message", onMessage);
-      window.clearTimeout(hs);
-      window.clearTimeout(t);
-    };
+    let ticks = 0;
+    const hs = window.setInterval(() => {
+      ticks += 1;
+      bgIframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*");
+      if (ticks >= 12) window.clearInterval(hs);
+    }, 400);
+    return () => window.clearInterval(hs);
   }, [detail.trailer?.key]);
 
   // The rail uses the same engine as Movies Like, so it never falls back to
@@ -109,6 +102,11 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const language = detail.originalLanguage
     ? LANG_NAMES[detail.originalLanguage] ?? detail.originalLanguage.toUpperCase()
     : null;
+  const released = detail.releaseDate
+    ? new Date(detail.releaseDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : detail.year ?? "Not available";
+  const productionCompanies = detail.productionCompanies ?? [];
+  const inVerse = hasVerse(detail);
 
   const share = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
@@ -128,36 +126,39 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
   return (
     <div className="pb-12">
-      <section className="relative isolate">
-        <div className="absolute inset-0 -z-10 h-[380px] overflow-hidden sm:h-[440px]">
+      <section className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10 overflow-hidden">
           {detail.trailer && detail.trailer.site === "YouTube" ? (
-            <>
-              <iframe
-                ref={bgIframeRef}
-                src={`https://www.youtube-nocookie.com/embed/${detail.trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${detail.trailer.key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`}
-                title={`${detail.title} trailer background`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                className="pointer-events-none h-full w-full scale-110 object-cover"
-              />
-              <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+            <iframe
+              ref={bgIframeRef}
+              src={`https://www.youtube-nocookie.com/embed/${detail.trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${detail.trailer.key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`}
+              title={`${detail.title} trailer background`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              className="pointer-events-none absolute left-1/2 top-1/2 aspect-video w-[max(100%,177.78vh)] -translate-x-1/2 -translate-y-1/2 scale-[1.22] border-0"
+            />
+          ) : detail.backdrop ? (
+            <img src={detail.backdrop} alt="" className="h-full w-full object-cover object-top opacity-45" />
+          ) : (
+            <div className="h-full w-full bg-[radial-gradient(70%_60%_at_65%_20%,rgba(217,165,102,0.16),rgba(9,9,9,0))]" />
+          )}
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,11,9,0.6)_0%,rgba(13,11,9,0.14)_26%,rgba(13,11,9,0.42)_64%,#0d0b09_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#0d0b09_0%,rgba(13,11,9,0.74)_36%,rgba(13,11,9,0.2)_70%,rgba(13,11,9,0.04)_100%)]" />
+        </div>
+
+        {/* Trailer controls live above the hero content (the background layer sits
+            behind it at -z-10, so buttons placed in there could never be clicked). */}
+        {detail.trailer && detail.trailer.site === "YouTube" && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
+            <div className="mx-auto flex max-w-[1400px] justify-end px-4 pt-4 sm:px-6">
+              <div className="pointer-events-auto flex items-center gap-2">
                 <button
                   type="button"
-                  disabled={!playerReady}
                   onClick={() => {
                     const nextPaused = !bgPaused;
                     setBgPaused(nextPaused);
-                    const iframe = bgIframeRef.current;
-                    if (playerReady && iframe?.contentWindow) {
-                      iframe.contentWindow.postMessage(
-                        JSON.stringify({ event: "command", func: nextPaused ? "pauseVideo" : "playVideo", args: [] }),
-                        "*"
-                      );
-                    } else if (iframe) {
-                      const key = detail.trailer!.key;
-                      iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${nextPaused ? 0 : 1}&mute=${bgMuted ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
-                    }
+                    playerCommand(nextPaused ? "pauseVideo" : "playVideo");
                   }}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent"
                   aria-label={bgPaused ? "Play background trailer" : "Pause background trailer"}
                 >
                   {bgPaused ? (
@@ -169,24 +170,12 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
                 <button
                   type="button"
-                  disabled={!playerReady}
                   onClick={() => {
                     const next = !bgMuted;
                     setBgMuted(next);
-                    const iframe = bgIframeRef.current;
-                    if (playerReady && iframe?.contentWindow) {
-                      iframe.contentWindow.postMessage(
-                        JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: [] }),
-                        "*"
-                      );
-                    } else if (iframe) {
-                      // Fallback: reload with the new mute state if the player
-                      // never reported ready. Restarts the clip, but only here.
-                      const key = detail.trailer!.key;
-                      iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${bgPaused ? 0 : 1}&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
-                    }
+                    playerCommand(next ? "mute" : "unMute");
                   }}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent"
                   aria-label={bgMuted ? "Unmute background trailer" : "Mute background trailer"}
                 >
                   {bgMuted ? (
@@ -196,15 +185,9 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   )}
                 </button>
               </div>
-            </>
-          ) : detail.backdrop ? (
-            <img src={detail.backdrop} alt="" className="h-full w-full object-cover object-top opacity-45" />
-          ) : (
-            <div className="h-full w-full bg-[radial-gradient(70%_60%_at_65%_20%,rgba(217,165,102,0.16),rgba(9,9,9,0))]" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d0b09] via-[#0d0b09]/80 to-[#0d0b09]/35" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d0b09]/85 via-transparent to-[#0d0b09]/45" />
-        </div>
+            </div>
+          </div>
+        )}
 
         <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
           <Link
@@ -214,18 +197,24 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
             <IconChevronLeft width={13} height={13} /> Back to the lobby
           </Link>
 
-          {/* title */}
-          <div className="mt-5 text-center">
-            <h1 className="anim-fade-up font-[family-name:var(--font-display)] text-[clamp(44px,7vw,88px)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
-              {detail.title}
-            </h1>
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-            {/* left: meta + actions */}
+          <div className="mt-6 grid min-h-[520px] content-end gap-6 pb-8 lg:min-h-[620px] lg:grid-cols-[minmax(0,1fr)_290px] lg:items-end lg:gap-10">
+            {/* info */}
             <div className="min-w-0">
+              <h1 className="sr-only">{detail.title}</h1>
+              {detail.logo ? (
+                <img
+                  src={detail.logo}
+                  alt={detail.title}
+                  className="anim-fade-up mb-4 max-h-[128px] w-auto max-w-[280px] object-contain object-left drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)] sm:max-w-[380px]"
+                />
+              ) : (
+                <h1 className="anim-fade-up font-[family-name:var(--font-display)] text-[clamp(34px,4.6vw,60px)] font-medium leading-[0.98] tracking-[-0.02em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+                  {detail.title}
+                </h1>
+              )}
+
               {/* genres */}
-              <div className="flex flex-wrap justify-center gap-2 lg:justify-start">
+              <div className="flex flex-wrap gap-2">
                 {detail.genres.map((g) => (
                   <span
                     key={g}
@@ -237,7 +226,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
               </div>
 
               {/* action row */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setTrailerOpen((v) => !v)}
                   className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-[12px] font-bold text-black transition hover:bg-white/90"
@@ -246,26 +235,17 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   Play
                 </button>
                 <button
-                  onClick={() => {
-                    const mv = document.querySelector("[data-movieverse]");
-                    if (mv) (mv as HTMLElement).scrollIntoView({ behavior: "smooth" });
-                  }}
-                  aria-label="Add to Movieverse"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
+                  onClick={() => setVerseOpen(true)}
+                  aria-label={`Add ${detail.title} to Our Movieverse`}
+                  title="Add it to Our Movieverse"
+                  className={`grid h-9 w-9 place-items-center rounded-full border transition ${
+                    inVerse
+                      ? "border-emerald-400/60 bg-emerald-400/20 text-emerald-200"
+                      : "border-white/15 bg-white/[0.06] text-white/85 hover:border-accent/45 hover:text-accent"
+                  }`}
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                  <IconTicket width={15} height={15} />
                 </button>
-                {detail.trailer && (
-                  <a
-                    href={`https://www.youtube.com/watch?v=${detail.trailer.key}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Download / open trailer"
-                    className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                  </a>
-                )}
                 <button
                   onClick={share}
                   aria-label="Share"
@@ -276,7 +256,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
               </div>
 
               {/* metadata line */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-white/70 lg:justify-start">
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/70">
                 <span className="inline-flex items-center gap-1">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-accent"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
                   <span className="font-medium text-white">
@@ -302,24 +282,22 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
               <p className="mt-1 text-[11px] text-white/45">Director: {detail.director ?? detail.creators.join(", ") ?? "Not available"}</p>
 
-              <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-white/65">
+              <p className={`mt-3 max-w-2xl text-[13px] leading-relaxed text-white/70 ${expanded ? "" : "line-clamp-3"}`}>
                 {detail.overview || "No synopsis is available from the metadata provider for this title."}
               </p>
-
-              {/* stream banner */}
-              {detail.providers.length > 0 && (
-                <a
-                  href={detail.providers[0].link ?? undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 transition hover:border-accent/40"
+              {detail.overview.length > 180 && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((v) => !v)}
+                  className="mt-1.5 text-[11.5px] font-semibold text-accent/85 underline-offset-2 transition hover:text-accent hover:underline"
                 >
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-white/40">Also stream on</p>
-                    <p className="text-[13px] font-medium text-white">{detail.providers[0].name}</p>
-                  </div>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/50"><path d="M7 17L17 7M17 7H7M17 7v10" /></svg>
-                </a>
+                  {expanded ? "Read less" : "Read more"}
+                </button>
+              )}
+              {detail.tagline && (
+                <p className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-[14px] italic text-accent/70">
+                  “{detail.tagline}”
+                </p>
               )}
 
               {trailerOpen && detail.trailer && (
@@ -335,56 +313,51 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   </div>
                 </div>
               )}
+
             </div>
 
-            {/* right: metadata cards */}
-            <div className="flex flex-col gap-3">
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center gap-2 text-white/45">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
-                  <span className="text-[10px] uppercase tracking-[0.18em]">Runtime</span>
-                </div>
-                <p className="mt-1.5 text-[14px] font-medium text-white">{runtime ?? "—"}</p>
+            {/* metadata cards + studios */}
+            <div className="flex flex-col gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
+                <MetaCard icon="clock" label="Runtime" value={runtime ?? "—"} />
+                <MetaCard icon="globe" label="Language" value={language ?? "—"} />
+                <MetaCard icon="calendar" label="Released" value={released} />
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center gap-2 text-white/45">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-                  <span className="text-[10px] uppercase tracking-[0.18em]">Released</span>
+
+              {productionCompanies.length > 0 && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  {productionCompanies.map((company) =>
+                    company.logo ? (
+                      <img
+                        key={company.name}
+                        src={company.logo}
+                        alt={company.name}
+                        title={company.name}
+                        loading="lazy"
+                        className="h-8 w-auto max-w-full shrink-0 object-contain object-left opacity-95"
+                      />
+                    ) : (
+                      <span
+                        key={company.name}
+                        className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80"
+                      >
+                        {company.name}
+                      </span>
+                    ),
+                  )}
                 </div>
-                <p className="mt-1.5 text-[14px] font-medium text-white">
-                  {detail.releaseDate
-                    ? new Date(detail.releaseDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-                    : detail.year ?? "—"}
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center gap-2 text-white/45">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>
-                  <span className="text-[10px] uppercase tracking-[0.18em]">Language</span>
-                </div>
-                <p className="mt-1.5 text-[14px] font-medium text-white">{language ?? "—"}</p>
-              </div>
+              )}
             </div>
           </div>
 
-          {/* movieverse bar */}
-          <div className="mt-5" data-movieverse>
-            <MovieverseCTA
-              full
-              item={{
-                id: detail.id,
-                type: detail.type,
-                title: detail.title,
-                year: detail.year,
-                overview: detail.overview,
-                poster: detail.poster,
-                imdbId: detail.imdbId,
-              }}
-            />
-          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+          <MovieverseModal item={detail} open={verseOpen} onClose={() => setVerseOpen(false)} />
 
           {/* tabs */}
-          <div className="mt-7 border-b border-white/10">
+          <div className="mt-6">
             <div className="no-scrollbar flex gap-6 overflow-x-auto">
               {TABS.map((t) => (
                 <button
@@ -404,87 +377,60 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
           <div className="pt-5">
             {tab === "about" && (
-              <div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <Meta label="Release Date" value={detail.releaseDate ? new Date(detail.releaseDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : detail.year ?? "Not available"} />
-                  <Meta label="Language" value={language ?? "Not available"} />
-                  <Meta label="Runtime" value={runtime ?? (detail.type === "tv" ? "Per episode varies" : "Not available")} />
-                  <Meta label="Age Rating" value={detail.certification ?? "Not rated"} />
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+                <div className="h-fit rounded-xl border border-white/8 bg-[#121110] p-5">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Movie Details</h2>
+                  <dl className="mt-3 space-y-2.5 text-[12px]">
+                    <Row k="Status" v={detail.status ?? "Not available"} />
+                    <Row k="Release date" v={released} />
+                    <Row k="Original language" v={language ?? "Not available"} />
+                    <Row k="Runtime" v={runtime ?? (detail.type === "tv" ? "Per episode varies" : "Not available")} />
+                    <Row k="Age rating" v={detail.certification ?? "Not rated"} />
+                    <Row k={detail.type === "tv" ? "Created by" : "Director"} v={detail.director || detail.creators.join(", ") || "Not available"} />
+                    {detail.type === "tv" && <Row k="Episodes" v={detail.episodes ? String(detail.episodes) : "—"} />}
+                  </dl>
                 </div>
 
-                <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-                  <div>
-                    <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Movie Details</h2>
-                    <p className="mt-3 text-[13.5px] leading-[1.8] text-white/70">
-                      {detail.overview || "No synopsis is available from the metadata provider for this title."}
-                    </p>
-                    {detail.tagline && (
-                      <p className="mt-3 font-[family-name:var(--font-display)] text-[15px] italic text-accent/70">
-                        “{detail.tagline}”
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="rounded-xl border border-white/8 bg-[#121110] p-4">
-                    <dl className="space-y-2.5 text-[12px]">
-                      <Row k="Status" v={detail.status ?? "Not available"} />
-                      <Row k="Original language" v={language ?? "Not available"} />
-                      <Row k="TMDB ID" v={String(detail.id)} />
-                      <Row k="IMDb ID" v={detail.imdbId ?? "Not available"} />
-                      {detail.type === "tv" && <Row k="Episodes" v={detail.episodes ? String(detail.episodes) : "—"} />}
-                    </dl>
-                    {detail.imdbId && (
-                      <a
-                        href={`https://www.imdb.com/title/${detail.imdbId}/`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-white/45 transition hover:text-accent"
-                      >
-                        <IconExternal width={11} height={11} /> Open on IMDb
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-6 max-w-sm">
-                  <RatingsPanel detail={detail} />
-                </div>
+                <RatingsPanel detail={detail} />
               </div>
             )}
 
             {tab === "cast" && (
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-                <div>
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Main Cast</h2>
-                  {detail.cast.length > 0 ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {detail.cast.map((c) => (
-                        <span
-                          key={c.name}
-                          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] py-1 pl-1 pr-3 text-[12px] text-white/75"
-                        >
-                          {c.profile ? (
-                            <img src={c.profile} alt="" className="h-6 w-6 rounded-full object-cover" />
-                          ) : (
-                            <span className="grid h-6 w-6 place-items-center rounded-full bg-white/10 text-[9px] font-semibold text-white/60">
-                              {c.name.slice(0, 2).toUpperCase()}
-                            </span>
-                          )}
-                          {c.name}
-                          {c.character && <span className="text-white/30">· {c.character}</span>}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="mt-3 text-[12.5px] text-white/40">No cast data is available from the metadata provider.</p>
+                  {(detail.director || detail.creators.length > 0) && (
+                    <span className="text-[11px] text-white/35">
+                      {detail.director
+                        ? `Directed by ${detail.director}`
+                        : `Created by ${detail.creators.join(", ")}`}
+                    </span>
                   )}
                 </div>
-                <div className="rounded-xl border border-white/8 bg-[#121110] p-4">
-                  <dl className="space-y-2.5 text-[12px]">
-                    <Row k={detail.type === "tv" ? "Created by" : "Director"} v={detail.director ?? detail.creators.join(", ") ?? "Not available"} />
-                    <Row k="Cast" v={detail.cast.length ? `${detail.cast.length} credited` : "—"} />
-                  </dl>
-                </div>
+                {detail.cast.length > 0 ? (
+                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                    {detail.cast.map((c) => (
+                      <div
+                        key={c.name}
+                        className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-2 transition hover:border-accent/30"
+                      >
+                        <div className="aspect-[4/5] w-full overflow-hidden rounded-lg border border-white/10 bg-card">
+                          {c.profile ? (
+                            <img src={c.profile} alt={c.name} loading="lazy" className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="grid h-full place-items-center text-[11px] font-semibold tracking-wider text-white/30">
+                              {c.name.slice(0, 2).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                        <p className="mt-2 truncate text-[11.5px] font-medium text-white/90">{c.name}</p>
+                        <p className="truncate text-[10px] text-white/40">{c.character ?? "—"}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-[12.5px] text-white/40">No cast data is available from the metadata provider.</p>
+                )}
               </div>
             )}
 
@@ -557,7 +503,6 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
             Metadata via TMDB. Ratings via licensed provider only. Streaming availability is region-aware.
           </p>
         </div>
-      </section>
 
       <section className="mx-auto mt-10 max-w-[1400px] px-4 sm:px-6">
         <SectionHeading emoji="🎟" title="More like this" href="/movies-like" linkLabel="Movies Like" />
@@ -588,11 +533,33 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   );
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
+const META_ICONS = {
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>,
+  shield: <><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /></>,
+};
+
+function MetaCard({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon?: keyof typeof META_ICONS;
+}) {
   return (
-    <div className="rounded-xl border border-white/8 bg-[#121110] px-4 py-3">
-      <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">{label}</p>
-      <p className="mt-1 text-[13px] text-white/85">{value}</p>
+    <div className="rounded-xl border border-white/10 bg-black/40 px-3.5 py-3 text-left backdrop-blur-sm">
+      <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-white/80">
+        {icon && (
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            {META_ICONS[icon]}
+          </svg>
+        )}
+        {label}
+      </p>
+      <p className="mt-1.5 text-[14px] font-semibold text-white">{value}</p>
     </div>
   );
 }

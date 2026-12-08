@@ -61,6 +61,10 @@ export type TitleDetail = TitleLite & {
   recommendations: TitleLite[];
   similar: TitleLite[];
   imdbId: string | null;
+  /** Studios behind the film, with their transparent logo art when available. */
+  productionCompanies?: { name: string; logo: string | null }[];
+  /** Transparent title-logo artwork from the metadata provider, when it has one. */
+  logo?: string | null;
   awards: string[];
 };
 

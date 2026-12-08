@@ -518,7 +518,8 @@ export async function getTitle(type: MediaType, id: number): Promise<TitleDetail
       `/${type}/${id}`,
       {
         append_to_response:
-          "credits,videos,keywords,external_ids,recommendations,similar,release_dates,content_ratings,watch/providers",
+          "credits,videos,keywords,external_ids,recommendations,similar,release_dates,content_ratings,watch/providers,images",
+        include_image_language: "en,null",
       },
       60 * 60 * 6,
     );
@@ -538,6 +539,7 @@ export async function getTitle(type: MediaType, id: number): Promise<TitleDetail
 
   const { providers, region } = pickProviders(raw);
   const keywordList = raw.keywords?.keywords ?? raw.keywords?.results ?? [];
+  const logoArt = (raw.images?.logos ?? []).find((l: any) => l.iso_639_1 === "en") ?? (raw.images?.logos ?? [])[0] ?? null;
 
   return {
     ...lite,
@@ -564,6 +566,12 @@ export async function getTitle(type: MediaType, id: number): Promise<TitleDetail
     recommendations: (raw.recommendations?.results ?? []).slice(0, 14).map((r: any) => toLite(r, type)),
     similar: (raw.similar?.results ?? []).slice(0, 14).map((r: any) => toLite(r, type)),
     imdbId,
+    // Just the lead studios — the first two as credited by the provider.
+    productionCompanies: (raw.production_companies ?? []).slice(0, 2).map((c: any) => ({
+      name: c.name,
+      logo: img(c.logo_path, "w500"),
+    })),
+    logo: logoArt ? img(logoArt.file_path, "w500") : null,
     awards: [],
   };
 }
