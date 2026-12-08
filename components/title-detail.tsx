@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
 import { IconChevronLeft, IconExternal, IconPlay, IconShare } from "./icons";
 import { MovieverseCTA } from "./movieverse";
-import { Poster } from "./poster";
 import { TitleCard } from "./title-card";
 import { Scroller } from "./row";
 import { SectionHeading, Skeleton } from "./ui";
@@ -182,19 +181,10 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
             <IconChevronLeft width={13} height={13} /> Back to the lobby
           </Link>
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-[224px_minmax(0,1fr)_318px]">
-            {/* poster */}
-            <div className="mx-auto w-[56%] max-w-[224px] sm:w-[40%] lg:mx-0 lg:w-full">
-              <div className="poster-tile overflow-hidden rounded-xl border border-white/10 shadow-[0_30px_80px_-30px_rgba(0,0,0,1)]">
-                <div className="poster-art aspect-[2/3]">
-                  <Poster item={detail} priority sizes="(max-width: 1024px) 55vw, 224px" />
-                </div>
-              </div>
-            </div>
-
-            {/* title + meta */}
+          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_318px]">
+            {/* animated title */}
             <div className="min-w-0">
-              <h1 className="font-[family-name:var(--font-display)] text-[clamp(30px,4.4vw,50px)] font-medium leading-[1.02] tracking-[-0.015em] text-white">
+              <h1 className="anim-fade-up font-[family-name:var(--font-display)] text-[clamp(40px,6vw,72px)] font-medium leading-[0.95] tracking-[-0.02em] text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
                 {detail.title}
               </h1>
 
