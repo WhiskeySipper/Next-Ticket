@@ -86,6 +86,12 @@ export function SiteNav() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  // The discovery landing page uses an edge-to-edge editorial hero. Keep its
+  // search dialog and keyboard shortcut, while leaving the chrome to other routes.
+  if (pathname === "/") {
+    return <SearchDialog open={search} onClose={() => setSearch(false)} />;
+  }
+
   return (
     <>
       <header

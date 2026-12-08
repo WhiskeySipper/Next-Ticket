@@ -47,10 +47,10 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
   );
 
   return (
-    <div>
+    <div className="bg-[#120d09] pb-8">
       <HomeHero />
 
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
+      <div className="mx-auto max-w-[1400px] px-2 sm:px-5 lg:px-6">
         {error && (
           <div className="mt-8 rounded-2xl border border-red-500/25 bg-red-500/[0.06] p-5 text-sm text-red-200/90">
             {error}
@@ -75,7 +75,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
               </div>
             )}
 
-            <div className="mt-8 space-y-8 pb-16 sm:mt-9 sm:space-y-10 sm:pb-20">
+            <div className="mt-4 space-y-5 pb-8 sm:mt-7 sm:space-y-8 sm:pb-12">
               {[...featured].map((section) => (
                 <HomeRail key={section.id} section={section} />
               ))}
@@ -92,45 +92,44 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
 function HomeHero() {
   return (
-    <section className="relative -mt-16 flex min-h-[440px] flex-col justify-end overflow-hidden sm:min-h-[480px] lg:min-h-[500px]">
+    <section className="relative flex min-h-[132px] flex-col justify-end overflow-hidden sm:min-h-[280px] lg:min-h-[340px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/hero-cinema.svg"
+        src="/hero-theatre.jpg"
         alt=""
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full object-cover object-[60%_center]"
+        className="absolute inset-0 h-full w-full object-cover object-[58%_48%]"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,6,0.64)_0%,rgba(9,7,6,0.08)_28%,rgba(9,7,6,0.28)_56%,#0d0b09_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,7,6,0.88)_0%,rgba(9,7,6,0.52)_36%,rgba(9,7,6,0.05)_76%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(65%_70%_at_76%_38%,rgba(245,170,53,0.22),transparent_66%)]" />
-      <div className="grain pointer-events-none absolute inset-0 opacity-[0.22]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,10,7,0.12)_0%,rgba(15,10,7,0.18)_50%,#120d09_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,8,6,0.92)_0%,rgba(17,11,7,0.74)_30%,rgba(17,11,7,0.16)_78%)]" />
+      <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-9 pt-8 sm:px-6 sm:pb-12 sm:pt-12">
-        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.27em] text-accent-2">
-          <IconTicket width={12} height={12} /> Next Ticket · Admit two
+      <div className="relative mx-auto w-full max-w-[1400px] px-2 pb-2 pt-1 sm:px-6 sm:pb-7 sm:pt-20 lg:pb-9">
+        <p className="flex items-center gap-1.5 text-[7px] font-semibold uppercase tracking-[0.2em] text-accent-2 sm:text-[9px] sm:tracking-[0.25em]">
+          <IconTicket width={10} height={10} /> Next Ticket · Admit two
         </p>
 
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(42px,7.1vw,82px)] leading-[0.96] tracking-[-0.035em] text-[#fff8ed]">
+        <h1 className="mt-1 font-[family-name:var(--font-display)] text-[clamp(22px,3.5vw,48px)] leading-[0.92] tracking-[-0.035em] text-[#fff4e5]">
           Tonight deserves
           <span className="block italic text-accent-2">a good story.</span>
         </h1>
 
-        <p className="mt-2 max-w-md text-[14px] leading-relaxed text-white/70 sm:text-[15px]">
+        <p className="mt-1 max-w-md text-[8px] leading-snug text-white/70 sm:mt-2 sm:text-[12px]">
           Find the film you&apos;ll both love.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2">
           <Link
             href="/pick"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_12px_34px_-17px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 sm:px-6"
+            className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1.5 text-[7px] font-bold uppercase tracking-[0.04em] text-[#1a1206] shadow-[0_8px_24px_-14px_rgba(217,165,102,0.85)] transition hover:bg-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconTicket width={13} height={13} /> Pick Our Movie
+            <IconTicket width={9} height={9} /> Pick For Me
           </Link>
           <Link
             href="/movies"
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#17120d]/55 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-white/90 backdrop-blur-md transition hover:border-accent/60 hover:text-accent-2 sm:px-6"
+            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconFilm width={13} height={13} /> Explore Films
+            <IconFilm width={9} height={9} /> Explore Films
           </Link>
         </div>
       </div>
@@ -154,15 +153,15 @@ function RailHeading({
   return (
     <div className="flex items-end justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="font-[family-name:var(--font-display)] text-[22px] leading-[1.1] tracking-[-0.01em] text-white sm:text-[28px]">
+        <h2 className="font-[family-name:var(--font-display)] text-[15px] leading-[1.05] tracking-[-0.01em] text-[#f4e8d7] sm:text-[20px]">
           {title}
         </h2>
-        {blurb && <p className="mt-1 text-[11.5px] leading-relaxed text-white/40 sm:text-[12.5px]">{blurb}</p>}
+        {blurb && <p className="mt-0.5 text-[8px] leading-snug text-white/45 sm:text-[10px]">{blurb}</p>}
       </div>
       {href && (
         <Link
           href={href}
-          className="group inline-flex shrink-0 items-center gap-1 pb-1 text-[11px] text-white/40 transition hover:text-accent"
+          className="group inline-flex shrink-0 items-center gap-0.5 pb-0.5 text-[8px] text-white/45 transition hover:text-accent sm:text-[9px]"
         >
           {linkLabel}
           <IconChevronRight width={11} height={11} className="transition group-hover:translate-x-0.5" />
@@ -178,7 +177,7 @@ function HomeRail({ section }: { section: Section }) {
   return (
     <section>
       <RailHeading title={section.title} blurb={section.blurb} href={section.href} />
-      <Scroller className="mt-4">
+      <Scroller className="home-scroller mt-2 gap-2 sm:mt-3 sm:gap-3">
         {section.items.map((item) => (
           <RailCard key={`${item.type}-${item.id}`} item={item} />
         ))}
@@ -191,23 +190,23 @@ function RailCard({ item }: { item: TitleLite }) {
   return (
     <Link
       href={`/title/${item.type}/${item.id}`}
-      className="poster-card group relative block w-[42vw] shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-accent/70 sm:w-[168px] lg:w-[184px]"
+      className="poster-card group relative block w-[18vw] min-w-[52px] max-w-[82px] shrink-0 snap-start outline-none focus-visible:ring-2 focus-visible:ring-accent/70 sm:w-[116px] sm:max-w-none lg:w-[140px]"
     >
-      <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-[10px] border border-white/[0.08] bg-card">
+      <div className="poster-tile relative aspect-[0.72] overflow-hidden rounded-[5px] border border-white/[0.08] bg-card sm:rounded-[8px]">
         <div className="poster-art absolute inset-0">
-          <Poster item={item} sizes="(max-width: 640px) 42vw, (max-width: 1024px) 168px, 184px" />
+          <Poster item={item} sizes="(max-width: 640px) 18vw, (max-width: 1024px) 116px, 140px" />
         </div>
 
         <div className="pointer-events-none absolute inset-0 z-10 -translate-x-[130%] bg-[linear-gradient(115deg,transparent_38%,rgba(255,224,170,0.12)_50%,transparent_62%)] transition-transform duration-[900ms] ease-out group-hover:translate-x-[130%]" />
         <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(9,7,6,0.55)_70%,rgba(9,7,6,0.92)_100%)]" />
 
-        <div className="absolute left-2 top-2 z-20">
+        <div className="absolute left-1 top-1 z-20 sm:left-2 sm:top-2">
           <PosterScore type={item.type} id={item.id} />
         </div>
 
-        <div className="poster-reveal absolute inset-x-0 bottom-0 p-3">
-          <p className="line-clamp-2 text-[12.5px] font-semibold leading-tight text-white">{item.title}</p>
-          <p className="mt-0.5 text-[10px] text-white/55">
+        <div className="poster-reveal absolute inset-x-0 bottom-0 p-1.5 sm:p-2.5">
+          <p className="line-clamp-2 text-[8px] font-semibold leading-tight text-white sm:text-[10px]">{item.title}</p>
+          <p className="mt-0.5 text-[7px] text-white/55 sm:text-[8px]">
             {item.year ?? "—"}
             {item.genres[0] ? ` · ${item.genres[0]}` : ""}
           </p>
