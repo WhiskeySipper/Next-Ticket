@@ -29,11 +29,11 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function NavLink({ item, active }: { item: NavItem; active: boolean }) {
+function NavLink({ item, active, compact = false }: { item: NavItem; active: boolean; compact?: boolean }) {
   return (
     <Link
       href={item.href}
-      className={`relative px-3 py-2 text-[12.5px] font-medium transition ${
+      className={`relative ${compact ? "px-2.5 py-1.5 text-[11.5px]" : "px-3 py-2 text-[12.5px]"} font-medium transition ${
         active ? "text-accent" : "text-white/65 hover:text-white"
       }`}
     >
@@ -85,35 +85,37 @@ export function SiteNav() {
   }, [menu]);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-
-  // The discovery landing page uses an edge-to-edge editorial hero. Keep its
-  // search dialog and keyboard shortcut, while leaving the chrome to other routes.
-  if (pathname === "/") {
-    return <SearchDialog open={search} onClose={() => setSearch(false)} />;
-  }
+  const home = pathname === "/";
 
   return (
     <>
       <header
         className={`fixed inset-x-0 top-0 z-[100] transition-all duration-300 ${
-          scrolled ? "border-b border-white/8 bg-[#0d0b09]/92 backdrop-blur-xl" : "border-b border-white/[0.06]"
+          home
+            ? scrolled
+              ? "border-b border-white/[0.06] bg-[#0d0b09]/75 backdrop-blur-xl"
+              : "border-b border-white/[0.04] bg-gradient-to-b from-[#0d0b09]/55 to-transparent backdrop-blur-md"
+            : scrolled
+              ? "border-b border-white/8 bg-[#0d0b09]/92 backdrop-blur-xl"
+              : "border-b border-white/[0.06]"
         }`}
       >
-        <div className="mx-auto flex h-[64px] max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
-          <BrandMark />
+                  <div className={`mx-auto flex ${home ? "h-12" : "h-[64px]"} max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6`}>
+
+          <BrandMark compact={home} />
 
           <nav className="hidden items-center lg:flex">
             {PRIMARY_NAV.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} />
+              <NavLink key={item.href} item={item} active={isActive(item.href)} compact={home} />
             ))}
             <span className="mx-1.5 h-3.5 w-px bg-white/10" aria-hidden />
-            <NavLink item={WORLD_MOVIES_NAV} active={isActive(WORLD_MOVIES_NAV.href)} />
+            <NavLink item={WORLD_MOVIES_NAV} active={isActive(WORLD_MOVIES_NAV.href)} compact={home} />
           </nav>
 
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => setSearch(true)}
-              className="grid h-8 w-8 place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white"
+              className={`grid ${home ? "h-7 w-7" : "h-8 w-8"} place-items-center rounded-full text-white/70 transition hover:bg-white/[0.06] hover:text-white`}
               aria-label="Search NEXT TICKET"
               title="Search (⌘K)"
             >
@@ -122,7 +124,7 @@ export function SiteNav() {
 
             <Link
               href="/profile"
-              className="relative grid h-8 w-8 place-items-center overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(150deg,#4a3a28,#1b1714)] text-[10px] font-bold text-white/85 transition hover:border-accent/50"
+              className={`relative grid ${home ? "h-7 w-7 text-[9px]" : "h-8 w-8 text-[10px]"} place-items-center overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(150deg,#4a3a28,#1b1714)] font-bold text-white/85 transition hover:border-accent/50`}
               aria-label={`Signed in as ${who} — your profile`}
               title={`Signed in as ${who}`}
             >
@@ -131,7 +133,7 @@ export function SiteNav() {
 
             <button
               onClick={() => setMenu(true)}
-              className="grid h-8 w-8 place-items-center rounded-full text-white/80 lg:hidden"
+              className={`grid ${home ? "h-7 w-7" : "h-8 w-8"} place-items-center rounded-full text-white/80 lg:hidden`}
               aria-label="Open menu"
             >
               <IconMenu width={18} height={18} />
@@ -142,7 +144,7 @@ export function SiteNav() {
 
       {menu && (
         <div className="fixed inset-0 z-[130] bg-[#0d0b09] lg:hidden">
-          <div className="flex h-[64px] items-center justify-between px-4">
+          <div className={`flex ${home ? "h-12" : "h-[64px]"} items-center justify-between px-4`}>
             <BrandMark compact />
             <button
               onClick={() => setMenu(false)}
@@ -152,7 +154,7 @@ export function SiteNav() {
               <IconClose width={18} height={18} />
             </button>
           </div>
-          <div className="h-[calc(100vh-64px)] overflow-y-auto px-4 pb-16">
+          <div className={`${home ? "h-[calc(100vh-48px)]" : "h-[calc(100vh-64px)]"} overflow-y-auto px-4 pb-16`}>
             <button
               onClick={() => {
                 setMenu(false);
@@ -191,7 +193,7 @@ export function SiteNav() {
       )}
 
       <SearchDialog open={search} onClose={() => setSearch(false)} />
-      <div className="h-[64px]" />
+      <div className={home ? "h-12" : "h-[64px]"} />
     </>
   );
 }

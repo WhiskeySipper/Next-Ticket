@@ -95,7 +95,7 @@ function HomeHero() {
     <section className="relative flex min-h-[132px] flex-col justify-end overflow-hidden sm:min-h-[280px] lg:min-h-[340px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/hero-theatre.jpg"
+        src="/hero-cinema.svg"
         alt=""
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-[58%_48%]"
