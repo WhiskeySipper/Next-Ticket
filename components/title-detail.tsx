@@ -384,28 +384,6 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
           </div>
 
           {/* tabs */}
-          {/* cast scroller */}
-          {detail.cast.length > 0 && (
-            <section className="mt-8">
-              <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-white/45">Cast</h2>
-              <Scroller>
-                {detail.cast.map((c) => (
-                  <div key={c.name} className="snap-start w-[92px] shrink-0 text-center">
-                    {c.profile ? (
-                      <img src={c.profile} alt={c.name} className="mx-auto h-16 w-16 rounded-full object-cover border border-white/10" />
-                    ) : (
-                      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/10 text-[12px] font-semibold text-white/60">
-                        {c.name.slice(0, 2).toUpperCase()}
-                      </span>
-                    )}
-                    <p className="mt-2 truncate text-[11px] font-medium text-white/85">{c.name}</p>
-                    {c.character && <p className="truncate text-[9.5px] text-white/40">{c.character}</p>}
-                  </div>
-                ))}
-              </Scroller>
-            </section>
-          )}
-
           <div className="mt-7 border-b border-white/10">
             <div className="no-scrollbar flex gap-6 overflow-x-auto">
               {TABS.map((t) => (
