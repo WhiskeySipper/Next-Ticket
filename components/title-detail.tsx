@@ -139,73 +139,63 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                 allow="autoplay; encrypted-media; picture-in-picture"
                 className="pointer-events-none h-full w-full scale-110 object-cover"
               />
-              <button
-                type="button"
-                disabled={!playerReady}
-                onClick={() => {
-                  const nextPaused = !bgPaused;
-                  setBgPaused(nextPaused);
-                  const iframe = bgIframeRef.current;
-                  if (playerReady && iframe?.contentWindow) {
-                    iframe.contentWindow.postMessage(
-                      JSON.stringify({ event: "command", func: nextPaused ? "pauseVideo" : "playVideo", args: [] }),
-                      "*"
-                    );
-                  } else if (iframe) {
-                    const key = detail.trailer!.key;
-                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${nextPaused ? 0 : 1}&mute=${bgMuted ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
-                  }
-                }}
-                className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label={bgPaused ? "Play background trailer" : "Pause background trailer"}
-              >
-                {bgPaused ? (
-                  <>
+              <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={!playerReady}
+                  onClick={() => {
+                    const nextPaused = !bgPaused;
+                    setBgPaused(nextPaused);
+                    const iframe = bgIframeRef.current;
+                    if (playerReady && iframe?.contentWindow) {
+                      iframe.contentWindow.postMessage(
+                        JSON.stringify({ event: "command", func: nextPaused ? "pauseVideo" : "playVideo", args: [] }),
+                        "*"
+                      );
+                    } else if (iframe) {
+                      const key = detail.trailer!.key;
+                      iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${nextPaused ? 0 : 1}&mute=${bgMuted ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
+                    }
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label={bgPaused ? "Play background trailer" : "Pause background trailer"}
+                >
+                  {bgPaused ? (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    Play
-                  </>
-                ) : (
-                  <>
+                  ) : (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
-                    Pause
-                  </>
-                )}
-              </button>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                disabled={!playerReady}
-                onClick={() => {
-                  const next = !bgMuted;
-                  setBgMuted(next);
-                  const iframe = bgIframeRef.current;
-                  if (playerReady && iframe?.contentWindow) {
-                    iframe.contentWindow.postMessage(
-                      JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: [] }),
-                      "*"
-                    );
-                  } else if (iframe) {
-                    // Fallback: reload with the new mute state if the player
-                    // never reported ready. Restarts the clip, but only here.
-                    const key = detail.trailer!.key;
-                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${bgPaused ? 0 : 1}&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
-                  }
-                }}
-                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label={bgMuted ? "Unmute background trailer" : "Mute background trailer"}
-              >
-                {bgMuted ? (
-                  <>
+                <button
+                  type="button"
+                  disabled={!playerReady}
+                  onClick={() => {
+                    const next = !bgMuted;
+                    setBgMuted(next);
+                    const iframe = bgIframeRef.current;
+                    if (playerReady && iframe?.contentWindow) {
+                      iframe.contentWindow.postMessage(
+                        JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: [] }),
+                        "*"
+                      );
+                    } else if (iframe) {
+                      // Fallback: reload with the new mute state if the player
+                      // never reported ready. Restarts the clip, but only here.
+                      const key = detail.trailer!.key;
+                      iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${bgPaused ? 0 : 1}&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
+                    }
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label={bgMuted ? "Unmute background trailer" : "Mute background trailer"}
+                >
+                  {bgMuted ? (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
-                    Unmute
-                  </>
-                ) : (
-                  <>
+                  ) : (
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
-                    Mute
-                  </>
-                )}
-              </button>
+                  )}
+                </button>
+              </div>
             </>
           ) : detail.backdrop ? (
             <img src={detail.backdrop} alt="" className="h-full w-full object-cover object-top opacity-45" />
