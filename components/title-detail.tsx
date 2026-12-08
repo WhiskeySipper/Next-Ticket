@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
 import { IconChevronLeft, IconExternal, IconPlay, IconShare } from "./icons";
 import { MovieverseCTA } from "./movieverse";
@@ -40,6 +40,8 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const toast = useToast();
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [tab, setTab] = useState<TabId>("about");
+  const [bgMuted, setBgMuted] = useState(true);
+  const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
     recordView(detail);
@@ -90,7 +92,45 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
     <div className="pb-12">
       <section className="relative isolate">
         <div className="absolute inset-0 -z-10 h-[380px] overflow-hidden sm:h-[440px]">
-          {detail.backdrop ? (
+          {detail.trailer && detail.trailer.site === "YouTube" ? (
+            <>
+              <iframe
+                ref={bgIframeRef}
+                src={`https://www.youtube-nocookie.com/embed/${detail.trailer.key}?autoplay=1&mute=1&controls=0&loop=1&playlist=${detail.trailer.key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`}
+                title={`${detail.title} trailer background`}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                className="pointer-events-none h-full w-full scale-110 object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !bgMuted;
+                  setBgMuted(next);
+                  const iframe = bgIframeRef.current;
+                  if (iframe?.contentWindow) {
+                    iframe.contentWindow.postMessage(
+                      JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: "" }),
+                      "*"
+                    );
+                  }
+                }}
+                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent"
+                aria-label={bgMuted ? "Unmute background trailer" : "Mute background trailer"}
+              >
+                {bgMuted ? (
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg>
+                    Unmute
+                  </>
+                ) : (
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" /></svg>
+                    Mute
+                  </>
+                )}
+              </button>
+            </>
+          ) : detail.backdrop ? (
             <img src={detail.backdrop} alt="" className="h-full w-full object-cover object-top opacity-45" />
           ) : (
             <div className="h-full w-full bg-[radial-gradient(70%_60%_at_65%_20%,rgba(217,165,102,0.16),rgba(9,9,9,0))]" />

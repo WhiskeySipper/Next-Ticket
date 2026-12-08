@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Section, TitleLite } from "@/lib/types";
-import { IconChevronRight, IconFilm, IconTicket } from "@/components/icons";
+import { IconChevronRight, IconFilm, IconMap, IconSearch, IconTicket } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
@@ -91,6 +92,16 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 /* ---------------------------------------------------------------- hero */
 
 function HomeHero() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = query.trim();
+    if (!value) return;
+    router.push(`/search?q=${encodeURIComponent(value)}`);
+  };
+
   return (
     <section className="relative flex min-h-[132px] flex-col justify-end overflow-hidden sm:min-h-[280px] lg:min-h-[340px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -118,6 +129,23 @@ function HomeHero() {
           Find the film you&apos;ll both love.
         </p>
 
+        <form
+          onSubmit={submitSearch}
+          className="mt-2 flex max-w-md items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 backdrop-blur transition hover:border-accent/50 sm:mt-3 sm:px-4 sm:py-2"
+        >
+          <IconSearch width={14} height={14} className="text-white/55" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search movies, shows, people..."
+            aria-label="Search movies, shows, people"
+            className="flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35 sm:text-[12px]"
+          />
+          <button type="submit" className="text-[9px] font-semibold uppercase tracking-[0.12em] text-accent-2 sm:text-[10px]">
+            Search
+          </button>
+        </form>
+
         <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2">
           <Link
             href="/pick"
@@ -126,10 +154,16 @@ function HomeHero() {
             <IconTicket width={9} height={9} /> Pick For Me
           </Link>
           <Link
-            href="/movies"
+            href="/movies-like"
             className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconFilm width={9} height={9} /> Explore Films
+            <IconFilm width={9} height={9} /> Movies Like
+          </Link>
+          <Link
+            href="/movie-map"
+            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+          >
+            <IconMap width={9} height={9} /> Movie Map
           </Link>
         </div>
       </div>
