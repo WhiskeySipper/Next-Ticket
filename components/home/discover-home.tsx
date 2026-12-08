@@ -231,7 +231,6 @@ function RailCard({ item }: { item: TitleLite }) {
           <Poster item={item} sizes="(max-width: 640px) 18vw, (max-width: 1024px) 116px, 140px" />
         </div>
 
-        <div className="pointer-events-none absolute inset-0 z-10 -translate-x-[130%] bg-[linear-gradient(115deg,transparent_38%,rgba(255,224,170,0.12)_50%,transparent_62%)] transition-transform duration-[900ms] ease-out group-hover:translate-x-[130%]" />
         <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(9,7,6,0.55)_70%,rgba(9,7,6,0.92)_100%)]" />
 
         <div className="absolute left-1 top-1 z-20 sm:left-2 sm:top-2">

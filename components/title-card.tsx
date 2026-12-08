@@ -36,9 +36,6 @@ export function TitleCard({
             <Poster item={item} sizes="(max-width: 640px) 44vw, (max-width: 1024px) 168px, 198px" />
           </div>
 
-          {/* a soft sheen of light across the artwork */}
-          <div className="pointer-events-none absolute inset-0 z-10 -translate-x-[130%] bg-[linear-gradient(115deg,transparent_38%,rgba(255,224,170,0.13)_50%,transparent_62%)] transition-transform duration-[900ms] ease-out group-hover:translate-x-[130%]" />
-
           {/* warm darkening that lifts the revealed title off the art */}
           <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(9,7,6,0.62)_70%,rgba(9,7,6,0.95)_100%)]" />
 
