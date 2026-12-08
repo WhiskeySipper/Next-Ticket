@@ -17,7 +17,7 @@ export type RowsPayload = {
   sections: Section[];
 };
 
-/** The three curated shelves lead the page; everything else follows. */
+/** Keep the home lobby focused; the full catalogue stays in Browse. */
 const FEATURED = ["trending", "date", "comfort", "hidden"];
 
 export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
@@ -45,7 +45,6 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
   const featured = FEATURED.map((id) => sections.find((s) => s.id === id)).filter(
     (s): s is Section => Boolean(s),
   );
-  const rest = sections.filter((s) => !FEATURED.includes(s.id));
 
   return (
     <div>
@@ -62,8 +61,6 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
         {data && (
           <>
-            <ClubStrip hero={data.hero} />
-
             {!data.configured && (
               <div className="mt-6 rounded-2xl border border-accent/20 bg-accent/[0.04] p-4">
                 <p className="text-sm font-medium text-accent-2">Sample catalogue mode</p>
@@ -78,8 +75,8 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
               </div>
             )}
 
-            <div className="mt-8 space-y-9 pb-20 sm:mt-10">
-              {[...featured, ...rest].map((section) => (
+            <div className="mt-8 space-y-8 pb-16 sm:mt-9 sm:space-y-10 sm:pb-20">
+              {[...featured].map((section) => (
                 <HomeRail key={section.id} section={section} />
               ))}
               <BecauseYouWatched />
@@ -95,7 +92,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
 function HomeHero() {
   return (
-    <section className="relative -mt-16 flex min-h-[560px] flex-col justify-end overflow-hidden sm:min-h-[620px] lg:min-h-[660px]">
+    <section className="relative -mt-16 flex min-h-[500px] flex-col justify-end overflow-hidden sm:min-h-[560px] lg:min-h-[590px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/hero-cinema.svg"
@@ -103,66 +100,41 @@ function HomeHero() {
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-[60%_center]"
       />
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,6,0.72)_0%,rgba(9,7,6,0.18)_30%,rgba(9,7,6,0.55)_68%,#0d0b09_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,7,6,0.95)_0%,rgba(9,7,6,0.58)_40%,transparent_78%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(65%_60%_at_76%_38%,rgba(245,170,53,0.16),transparent_66%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,7,6,0.64)_0%,rgba(9,7,6,0.08)_28%,rgba(9,7,6,0.28)_56%,#0d0b09_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(9,7,6,0.88)_0%,rgba(9,7,6,0.52)_36%,rgba(9,7,6,0.05)_76%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(65%_70%_at_76%_38%,rgba(245,170,53,0.22),transparent_66%)]" />
       <div className="grain pointer-events-none absolute inset-0 opacity-[0.22]" />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32">
-        <p className="flex items-center gap-2 text-[9.5px] font-semibold uppercase tracking-[0.32em] text-accent/85">
+      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-12 pt-24 sm:px-6 sm:pb-16 sm:pt-28">
+        <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.27em] text-accent-2">
           <IconTicket width={12} height={12} /> Next Ticket · Admit two
         </p>
 
-        <h1 className="mt-4 font-[family-name:var(--font-display)] text-[clamp(38px,7.4vw,86px)] leading-[0.97] tracking-[-0.02em] text-[#f7f0e5]">
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-[clamp(42px,7.1vw,82px)] leading-[0.96] tracking-[-0.035em] text-[#fff8ed]">
           Tonight deserves
           <span className="block italic text-accent-2">a good story.</span>
         </h1>
 
-        <p className="mt-4 max-w-md text-[13px] leading-relaxed text-white/55 sm:text-[14.5px]">
+        <p className="mt-3 max-w-md text-[14px] leading-relaxed text-white/70 sm:text-[15px]">
           Find the film you&apos;ll both love.
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Link
             href="/pick"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_18px_44px_-20px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 sm:px-6"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[11px] font-bold uppercase tracking-[0.08em] text-[#1a1206] shadow-[0_12px_34px_-17px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 sm:px-6"
           >
             <IconTicket width={13} height={13} /> Pick Our Movie
           </Link>
           <Link
             href="/movies"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-5 py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-white/85 backdrop-blur transition hover:border-white/40 hover:text-white sm:px-6"
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#17120d]/55 px-5 py-3 text-[11px] font-medium uppercase tracking-[0.08em] text-white/90 backdrop-blur-md transition hover:border-accent/60 hover:text-accent-2 sm:px-6"
           >
             <IconFilm width={13} height={13} /> Explore Films
           </Link>
         </div>
       </div>
     </section>
-  );
-}
-
-function ClubStrip({ hero }: { hero: TitleLite | null }) {
-  return (
-    <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-4 sm:mt-10">
-      <span className="shrink-0 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-accent/80">
-        Our cinema club
-      </span>
-      <span className="h-px flex-1 bg-white/10" aria-hidden />
-      {hero ? (
-        <Link
-          href={`/title/${hero.type}/${hero.id}`}
-          className="group inline-flex min-w-0 shrink-0 items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-white/35 transition hover:text-accent"
-        >
-          <span className="max-w-[46vw] truncate normal-case tracking-[0.08em]">
-            <span className="hidden sm:inline">Tonight's feature · </span>
-            {hero.title}
-          </span>
-          <IconChevronRight width={11} height={11} className="transition group-hover:translate-x-0.5" />
-        </Link>
-      ) : (
-        <span className="shrink-0 text-[10px] uppercase tracking-[0.18em] text-white/25">Admit two</span>
-      )}
-    </div>
   );
 }
 
