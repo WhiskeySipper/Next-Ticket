@@ -40,6 +40,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [tab, setTab] = useState<TabId>("about");
   const [bgMuted, setBgMuted] = useState(true);
+  const [bgPaused, setBgPaused] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -51,6 +52,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   // aren't dropped. Also reset readiness when the trailer changes.
   useEffect(() => {
     setPlayerReady(false);
+    setBgPaused(false);
     const onMessage = (e: MessageEvent) => {
       const origin = e.origin || "";
       if (!origin.includes("youtube.com") && !origin.includes("youtube-nocookie.com")) return;
@@ -67,10 +69,18 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
       }
     };
     window.addEventListener("message", onMessage);
-    // Optimistic fallback: enable the control even if no ready event arrives.
-    const t = window.setTimeout(() => setPlayerReady(true), 4000);
+    // Handshake so the embedded player accepts postMessage commands.
+    const hs = window.setTimeout(() => {
+      bgIframeRef.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: 1 }),
+        "*"
+      );
+    }, 600);
+    // Optimistic fallback: enable the controls even if no ready event arrives.
+    const t = window.setTimeout(() => setPlayerReady(true), 1500);
     return () => {
       window.removeEventListener("message", onMessage);
+      window.clearTimeout(hs);
       window.clearTimeout(t);
     };
   }, [detail.trailer?.key]);
@@ -133,19 +143,52 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                 type="button"
                 disabled={!playerReady}
                 onClick={() => {
+                  const nextPaused = !bgPaused;
+                  setBgPaused(nextPaused);
+                  const iframe = bgIframeRef.current;
+                  if (playerReady && iframe?.contentWindow) {
+                    iframe.contentWindow.postMessage(
+                      JSON.stringify({ event: "command", func: nextPaused ? "pauseVideo" : "playVideo", args: [] }),
+                      "*"
+                    );
+                  } else if (iframe) {
+                    const key = detail.trailer!.key;
+                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${nextPaused ? 0 : 1}&mute=${bgMuted ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
+                  }
+                }}
+                className="absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                aria-label={bgPaused ? "Play background trailer" : "Pause background trailer"}
+              >
+                {bgPaused ? (
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                    Play
+                  </>
+                ) : (
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
+                    Pause
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                disabled={!playerReady}
+                onClick={() => {
                   const next = !bgMuted;
                   setBgMuted(next);
                   const iframe = bgIframeRef.current;
                   if (playerReady && iframe?.contentWindow) {
                     iframe.contentWindow.postMessage(
-                      JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: "" }),
+                      JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: [] }),
                       "*"
                     );
                   } else if (iframe) {
                     // Fallback: reload with the new mute state if the player
                     // never reported ready. Restarts the clip, but only here.
                     const key = detail.trailer!.key;
-                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=1&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
+                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=${bgPaused ? 0 : 1}&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
                   }
                 }}
                 className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
