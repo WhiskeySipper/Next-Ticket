@@ -41,11 +41,40 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [tab, setTab] = useState<TabId>("about");
   const [bgMuted, setBgMuted] = useState(true);
+  const [playerReady, setPlayerReady] = useState(false);
   const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
     recordView(detail);
   }, [detail.id, detail.type]);
+
+  // Track when the background YouTube player is ready so unmute commands
+  // aren't dropped. Also reset readiness when the trailer changes.
+  useEffect(() => {
+    setPlayerReady(false);
+    const onMessage = (e: MessageEvent) => {
+      const origin = e.origin || "";
+      if (!origin.includes("youtube.com") && !origin.includes("youtube-nocookie.com")) return;
+      let data: any = e.data;
+      if (typeof data === "string") {
+        try {
+          data = JSON.parse(data);
+        } catch {
+          return;
+        }
+      }
+      if (data && (data.event === "onReady" || data.event === "onStateChange")) {
+        setPlayerReady(true);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    // Optimistic fallback: enable the control even if no ready event arrives.
+    const t = window.setTimeout(() => setPlayerReady(true), 4000);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearTimeout(t);
+    };
+  }, [detail.trailer?.key]);
 
   // The rail uses the same engine as Movies Like, so it never falls back to
   // TMDB's raw "recommendations" list (which pairs Interstellar with Avengers).
@@ -103,18 +132,24 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
               />
               <button
                 type="button"
+                disabled={!playerReady}
                 onClick={() => {
                   const next = !bgMuted;
                   setBgMuted(next);
                   const iframe = bgIframeRef.current;
-                  if (iframe?.contentWindow) {
+                  if (playerReady && iframe?.contentWindow) {
                     iframe.contentWindow.postMessage(
                       JSON.stringify({ event: "command", func: next ? "mute" : "unMute", args: "" }),
                       "*"
                     );
+                  } else if (iframe) {
+                    // Fallback: reload with the new mute state if the player
+                    // never reported ready. Restarts the clip, but only here.
+                    const key = detail.trailer!.key;
+                    iframe.src = `https://www.youtube-nocookie.com/embed/${key}?autoplay=1&mute=${next ? 1 : 0}&controls=0&loop=1&playlist=${key}&modestbranding=1&playsinline=1&rel=0&enablejsapi=1`;
                   }
                 }}
-                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent"
+                className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 text-[11px] font-medium text-white/90 backdrop-blur transition hover:border-accent/45 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={bgMuted ? "Unmute background trailer" : "Mute background trailer"}
               >
                 {bgMuted ? (
