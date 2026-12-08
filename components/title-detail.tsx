@@ -467,6 +467,10 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                     )}
                   </div>
                 </div>
+
+                <div className="mt-6 max-w-sm">
+                  <RatingsPanel detail={detail} />
+                </div>
               </div>
             )}
 
