@@ -14,6 +14,7 @@ import type {
 import { affinity } from "./affinity";
 import { fetchRatings, omdbConfigured } from "./omdb";
 import { dedupe, GENRES, img, tmdb, tmdbConfigured, toLite } from "./tmdb";
+import { PLATFORMS, PLATFORM_REGION, type PlatformCard } from "./platforms";
 
 export const live = tmdbConfigured;
 export const ratingsLive = omdbConfigured;
@@ -396,6 +397,103 @@ export async function browse(o: BrowseOpts): Promise<{ items: TitleLite[]; page:
   const res = await safe(tmdb<any>(path, params), { results: [], total_pages: 1 });
   return {
     items: (res.results ?? []).map((x: any) => toLite(x, isTv ? "tv" : "movie")),
+    page: res.page ?? page,
+    totalPages: Math.min(res.total_pages ?? 1, 500),
+    configured: true,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Platforms
+ * ------------------------------------------------------------------ */
+
+/**
+ * The provider catalogue is the source of both the ids and the logo art, so a
+ * rebrand (HBO Max → Max → HBO Max) never leaves a card pointing at nothing.
+ */
+export async function getPlatformDirectory(): Promise<{ configured: boolean; platforms: PlatformCard[] }> {
+  let providers: any[] = [];
+  if (live) {
+    const res = await safe(
+      tmdb<any>("/watch/providers/movie", { watch_region: PLATFORM_REGION }, 60 * 60 * 24),
+      { results: [] },
+    );
+    providers = res.results ?? [];
+  }
+
+  // Provider names drift (Paramount+ became "Paramount Plus Premium"), so match
+  // exactly first, then by prefix, and never let a reseller channel win.
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const isChannel = (name: string) => /channel/i.test(name);
+
+  const platforms = PLATFORMS.map((def) => {
+    const scored = providers
+      .map((p) => {
+        const name = String(p.provider_name ?? "");
+        const flat = norm(name);
+        const score = def.aliases.reduce((best, alias) => {
+          const key = norm(alias);
+          if (!key) return best;
+          if (flat === key) return Math.max(best, 3);
+          if (flat.startsWith(key) && flat.length - key.length <= 16) return Math.max(best, 2);
+          return best;
+        }, 0);
+        return { p, score };
+      })
+      .filter((m) => m.score > 0)
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          Number(isChannel(String(b.p.provider_name))) - Number(isChannel(String(a.p.provider_name))),
+      );
+    const entry = scored[0]?.p ?? providers.find((p) => p.provider_id === def.providerId) ?? null;
+    return {
+      slug: def.slug,
+      name: def.name,
+      logo: entry?.logo_path ? img(entry.logo_path, "w185") : null,
+      providerId: entry?.provider_id ?? def.providerId,
+    };
+  });
+
+  return { configured: live, platforms };
+}
+
+export async function getPlatformTitles(
+  slug: string,
+  media: "movie" | "tv" = "movie",
+  page = 1,
+): Promise<{
+  platform: PlatformCard | null;
+  items: TitleLite[];
+  page: number;
+  totalPages: number;
+  configured: boolean;
+}> {
+  const { configured, platforms } = await getPlatformDirectory();
+  const platform = platforms.find((p) => p.slug === slug) ?? null;
+  if (!platform) return { platform: null, items: [], page, totalPages: 1, configured };
+
+  if (!live) {
+    await ensureSample();
+    const items = sampleLiteCache.filter((i) => i.type === media).slice(0, 24);
+    return { platform, items, page: 1, totalPages: 1, configured: false };
+  }
+
+  const res = await safe(
+    tmdb<any>(`/discover/${media}`, {
+      page: Math.max(1, page),
+      sort_by: "popularity.desc",
+      watch_region: PLATFORM_REGION,
+      with_watch_providers: platform.providerId,
+      with_watch_monetization_types: "flatrate",
+      "vote_count.gte": 5,
+    }),
+    { results: [], total_pages: 1 },
+  );
+
+  return {
+    platform,
+    items: (res.results ?? []).map((r: any) => toLite(r, media)),
     page: res.page ?? page,
     totalPages: Math.min(res.total_pages ?? 1, 500),
     configured: true,

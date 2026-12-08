@@ -84,7 +84,12 @@ export function SiteNav() {
     };
   }, [menu]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : href === "/platforms"
+        ? pathname.startsWith("/platform")
+        : pathname.startsWith(href);
   const home = pathname === "/";
   // Title pages run their trailer edge-to-edge; the chrome would only get in the way.
   const immersive = pathname.startsWith("/title/");

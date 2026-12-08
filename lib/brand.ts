@@ -9,11 +9,18 @@ export const BRAND = {
 
 export type NavItem = { label: string; href: string; note?: string };
 
+export const PLATFORMS_NAV: NavItem = {
+  label: "Platforms",
+  href: "/platforms",
+  note: "Channels & apps",
+};
+
 export const PRIMARY_NAV: NavItem[] = [
   { label: "Discover", href: "/", note: "Tonight's front row" },
   { label: "Movies", href: "/movies", note: "Everything on the big screen" },
   { label: "TV Shows", href: "/tv", note: "Binge something great" },
   { label: "Anime", href: "/anime", note: "Hand-drawn worlds" },
+  PLATFORMS_NAV,
 ];
 
 export const WORLD_MOVIES_NAV: NavItem = {
