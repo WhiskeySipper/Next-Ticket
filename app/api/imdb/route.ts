@@ -12,6 +12,26 @@ const cache = new Map<string, { score: number | null; at: number }>();
 const inFlight = new Map<string, Promise<number | null>>();
 /** OMDb drops calls when many arrive at once, so the pool stays small. */
 const CONCURRENCY = 4;
+/** A page load asks for several batches at once, so the OMDb cap is shared. */
+const OMDB_PARALLEL = 3;
+let omdbActive = 0;
+const omdbWaiting: Array<() => void> = [];
+
+/** Runs one provider call, and never more than OMDB_PARALLEL of them at once. */
+async function withOmdbSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (omdbActive >= OMDB_PARALLEL) {
+    await new Promise<void>((resolve) => omdbWaiting.push(resolve));
+  } else {
+    omdbActive += 1;
+  }
+  try {
+    return await fn();
+  } finally {
+    const next = omdbWaiting.shift();
+    if (next) next();
+    else omdbActive -= 1;
+  }
+}
 /** Titles that came back empty get a second, slower pass. */
 const RETRY_GAP_MS = 200;
 
@@ -24,7 +44,7 @@ async function lookup(type: string, id: number): Promise<number | null> {
     imdbId = null;
   }
 
-  const ratings = await fetchRatings(imdbId, null, 0);
+  const ratings = await withOmdbSlot(() => fetchRatings(imdbId, null, 0));
   return ratings.imdb.score;
 }
 
