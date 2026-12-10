@@ -109,7 +109,9 @@ const decade = (year: number | null) => (year ? Math.floor(year / 10) * 10 : nul
 
 /** The real keyword ids of a candidate, used to verify a claimed theme match. */
 async function keywordIdsOf(type: MediaType, id: number): Promise<Set<number>> {
-  const res = await safe(tmdb<Raw>(`/${type}/${id}/keywords`), { keywords: [], results: [] });
+  // A week, not an hour: the free KV plan allows 1,000 writes a day and this
+  // check runs for up to 36 candidates on one map or blend request.
+  const res = await safe(tmdb<Raw>(`/${type}/${id}/keywords`, {}, 60 * 60 * 24 * 7), { keywords: [], results: [] });
   const list: Raw[] = res.keywords ?? res.results ?? [];
   return new Set(list.map((k: Raw) => k.id as number));
 }
@@ -574,43 +576,150 @@ export type BlendResult = {
   confidence: number;
 };
 
+/** Chips use everyday film language; TMDB names one genre differently. */
+const GENRE_ALIAS: Record<string, string> = { Historical: "History" };
+/** Television folds two chips into one shelf. */
+const TV_ALIAS: Record<string, string> = {
+  Action: "Action & Adventure",
+  Adventure: "Action & Adventure",
+  "Science Fiction": "Sci-Fi & Fantasy",
+  Fantasy: "Sci-Fi & Fantasy",
+};
+const GENRE_FAMILY: Record<string, string[]> = {
+  "Sci-Fi & Fantasy": ["Science Fiction", "Fantasy"],
+  "Action & Adventure": ["Action", "Adventure"],
+};
+
+const canonGenre = (g: string) => GENRE_ALIAS[g] ?? g;
+
+/** True when a shelf name on a title answers one of the chosen chips. */
+const genreMatches = (candidate: string, chosen: Set<string>): boolean => {
+  const name = canonGenre(candidate);
+  if (chosen.has(name)) return true;
+  const family = GENRE_FAMILY[name];
+  return family ? family.some((f) => chosen.has(f)) : false;
+};
+
+const genreIdFor = (type: MediaType, name: string): number | undefined => {
+  const table = GENRES[type] as Record<string, number>;
+  return table[name] ?? (TV_ALIAS[name] ? table[TV_ALIAS[name]] : undefined);
+};
+
 /**
  * A blend only surfaces a title when BOTH people have a reason to watch it:
  * it sits in the orbit of something they love, or on a shelf they chose.
+ *
+ * Four kinds of proof count, and a title that one side cannot back is dropped:
+ * a loved film's neighbourhood, a shared genre, one side's genre shelf when the
+ * shared chips already prove the other side, and the score of the title itself.
  */
 export async function blendTaste(input: BlendInput): Promise<BlendResult> {
-  const candidates = new Map<string, { item: AffinityItem; a: number; b: number }>();
+  const namesA = new Set(input.genresA.map(canonGenre));
+  const namesB = new Set(input.genresB.map(canonGenre));
+  /** Shelves of the films each side loves, used when that side picked no chips. */
+  const derivedA = new Set<string>();
+  const derivedB = new Set<string>();
+
   const seeds = new Set([...input.lovedA, ...input.lovedB].map((s) => `${s.type}:${s.id}`));
+  const candidates = new Map<string, { item: AffinityItem; a: number; b: number }>();
 
   const gather = async (loved: BlendSeed[], side: "a" | "b") => {
     const neighbourhoods = await Promise.all(loved.map((seed) => affinity(seed.type, seed.id, { limit: 16 })));
     neighbourhoods.forEach((hood, index) => {
       if (!hood) return;
       const seed = loved[index];
+      hood.vector.genres.forEach((g) => (side === "a" ? derivedA : derivedB).add(canonGenre(g)));
       for (const item of hood.items) {
         const key = `${item.type}:${item.id}`;
         if (seeds.has(key)) continue;
         const entry = candidates.get(key) ?? { item, a: 0, b: 0 };
         entry[side] = Math.max(entry[side], item.score);
-        entry.item = { ...entry.item, why: Array.from(new Set([...entry.item.why, ...item.why.slice(0, 1), `In ${seed.title}'s orbit`])).slice(0, 4) };
+        entry.item = {
+          ...entry.item,
+          why: Array.from(new Set([...entry.item.why, ...item.why.slice(0, 1), `In ${seed.title}'s orbit`])).slice(0, 4),
+        };
         candidates.set(key, entry);
       }
     });
   };
 
+  // The genre shelf: without it a blend of chips alone had no rows to rank, and
+  // with it a chip both people picked can carry a title on its own.
+  const shelfOf = async (type: MediaType, names: string[], side: "a" | "b" | "both") => {
+    const ids = names.map((n) => genreIdFor(type, n)).filter((n): n is number => typeof n === "number");
+    if (!ids.length) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const rows = await results(`/discover/${type}`, {
+      with_genres: ids.join(","),
+      // Popularity, not the rating average: a 9.4 nobody has seen is not a
+      // better pick than a well-known title both people can actually watch.
+      sort_by: "popularity.desc",
+      "vote_count.gte": 800,
+      "vote_average.gte": 6.8,
+      ...(type === "movie" ? { "primary_release_date.lte": today } : { "first_air_date.lte": today }),
+      page: 1,
+    }).catch(() => [] as Raw[]);
+
+    for (const row of rows) {
+      if (!row?.id) continue;
+      const lite = asLite(row, type);
+      const key = `${lite.type}:${lite.id}`;
+      if (seeds.has(key)) continue;
+      const entry = candidates.get(key) ?? { item: { ...lite, why: [] as string[], score: 0, tier: "shelf" as const }, a: 0, b: 0 };
+      if (side === "a" || side === "both") entry.a = Math.max(entry.a, 1.4);
+      if (side === "b" || side === "both") entry.b = Math.max(entry.b, 1.4);
+      candidates.set(key, entry);
+    }
+  };
+
   await Promise.all([gather(input.lovedA, "a"), gather(input.lovedB, "b")]);
+
+  // A side that picked no chips still has a taste: the shelves of its films.
+  if (!namesA.size) derivedA.forEach((g) => namesA.add(g));
+  if (!namesB.size) derivedB.forEach((g) => namesB.add(g));
+
+  const sharedNames = [...namesA].filter((g) => namesB.has(g));
+  const onlyA = [...namesA].filter((g) => !namesB.has(g));
+  const onlyB = [...namesB].filter((g) => !namesA.has(g));
+
+  // Keep to the kinds of title they actually love: a pair of film lovers should
+  // not be blended into a series, and a series pair stays on television.
+  const lovedTypes = new Set<MediaType>([...input.lovedA, ...input.lovedB].map((s) => s.type));
+  const shelfTypes: MediaType[] = lovedTypes.size ? [...lovedTypes] : ["movie", "tv"];
+
+  await Promise.all(
+    shelfTypes.flatMap((type) => [
+      sharedNames.length ? shelfOf(type, sharedNames, "both") : Promise.resolve(),
+      onlyA.length ? shelfOf(type, onlyA, "a") : Promise.resolve(),
+      onlyB.length ? shelfOf(type, onlyB, "b") : Promise.resolve(),
+    ]),
+  );
 
   const scored: AffinityItem[] = [];
   for (const { item, a, b } of candidates.values()) {
-    const hitsA = item.genres.filter((g) => input.genresA.includes(g));
-    const hitsB = item.genres.filter((g) => input.genresB.includes(g));
-    const shared = hitsA.filter((g) => hitsB.includes(g));
+    const hitsA = item.genres.filter((g) => genreMatches(g, namesA));
+    const hitsB = item.genres.filter((g) => genreMatches(g, namesB));
+    const shared = hitsA.filter((g) => hitsB.some((other) => canonGenre(other) === canonGenre(g)));
 
-    const supportA = a > 0 || hitsA.length > 0 || !input.genresA.length;
-    const supportB = b > 0 || hitsB.length > 0 || !input.genresB.length;
+    // A side with chips must find the title on one of them, or in a loved
+    // film's orbit. A side with no chips at all sets no condition.
+    const supportA = a > 0 || hitsA.length > 0 || namesA.size === 0;
+    const supportB = b > 0 || hitsB.length > 0 || namesB.size === 0;
     if (!supportA || !supportB) continue;
 
-    const score = Math.min(a, 14) * 0.55 + Math.min(b, 14) * 0.55 + shared.length * 2.4 + hitsA.length * 0.6 + hitsB.length * 0.6 + quality(item.vote, item.votes);
+    // A title nobody proved is not a blend of anything.
+    if (a <= 0 && b <= 0 && !hitsA.length && !hitsB.length) continue;
+
+    const orbit = Math.min(a, 14) * 0.5 + Math.min(b, 14) * 0.5;
+    // Both orbits is the strongest proof there is: two films point here.
+    const bridge = a > 0 && b > 0 ? 3.5 : 0;
+    const score =
+      orbit +
+      bridge +
+      shared.length * 2.6 +
+      Math.min(hitsA.length, 3) * 0.7 +
+      Math.min(hitsB.length, 3) * 0.7 +
+      quality(item.vote, item.votes);
 
     const why = [...item.why];
     if (shared.length) why.unshift(`Lands in both your ${shared.slice(0, 2).join(" / ")} taste`);
@@ -628,7 +737,7 @@ export async function blendTaste(input: BlendInput): Promise<BlendResult> {
 
   const top = items.slice(0, 5);
   const confidence = top.length
-    ? Math.min(1, top.reduce((sum, item) => sum + item.score, 0) / top.length / 16)
+    ? Math.min(1, top.reduce((sum, item) => sum + item.score, 0) / top.length / 15)
     : 0;
 
   return {

@@ -95,7 +95,7 @@ export function ProfileView() {
         ) : (
           <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-6">
             {state.likes.map((l) => (
-              <Link key={l.key} href={`/title/${l.type}/${l.id}`} className="group block">
+              <Link key={l.key} href={`/title/${l.type}/${l.id}`} prefetch={false} className="group block">
                 <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10">
                   <Poster
                     className="poster-art"
@@ -143,7 +143,7 @@ export function ProfileView() {
           ) : (
             <div className="mt-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
               {state.recent.map((r) => (
-                <Link key={r.key} href={`/title/${r.type}/${r.id}`} className="w-[92px] shrink-0">
+                <Link key={r.key} href={`/title/${r.type}/${r.id}`} prefetch={false} className="w-[92px] shrink-0">
                   <div className="poster-tile aspect-[2/3] overflow-hidden rounded-lg border border-white/10">
                     <Poster
                       className="poster-art"
@@ -187,6 +187,7 @@ export function ProfileView() {
                   <Link
                     key={v.key}
                     href={`/title/${v.type}/${v.id}`}
+                    prefetch={false}
                     className="inline-flex items-center gap-2 rounded-full border border-white/10 py-1 pl-1 pr-3 text-[11px] text-white/70 transition hover:border-accent/40 hover:text-white"
                   >
                     <span className="h-6 w-6 overflow-hidden rounded-full">

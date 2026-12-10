@@ -243,9 +243,17 @@ body::before {
     transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
     opacity 460ms cubic-bezier(0.33, 1, 0.68, 1);
   transform-origin: center;
-  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+/* Only the card under the pointer gets its own layer. A promise on every card
+   in a rail cost a phone a layer per poster whether or not it ever moved. */
+@media (hover: hover) {
+  .poster-card:hover,
+  .poster-tile:hover .poster-art {
+    will-change: transform;
+  }
 }
 
 .poster-tile {
@@ -258,7 +266,6 @@ body::before {
 .poster-tile .poster-art {
   transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: center;
-  will-change: transform;
 }
 
 .poster-tile .poster-veil {

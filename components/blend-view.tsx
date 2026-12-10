@@ -14,6 +14,13 @@ type Person = { name: string; genres: string[]; loved: TitleLite[] };
 
 const emptyPerson = (name: string): Person => ({ name, genres: [], loved: [] });
 
+/**
+ * A person's taste is the chips they tapped plus the shelves of the films they
+ * love, so a favourite film counts even when no chip was picked.
+ */
+const effectiveGenres = (person: Person): string[] =>
+  Array.from(new Set([...person.genres, ...person.loved.flatMap((film) => film.genres ?? [])])).slice(0, 8);
+
 export function BlendView() {
   const [a, setA] = useState<Person>(emptyPerson("You"));
   const [b, setB] = useState<Person>(emptyPerson("Them"));
@@ -44,9 +51,11 @@ export function BlendView() {
     setLoading(true);
     setError(null);
     try {
-      const shared = a.genres.filter((g) => b.genres.includes(g));
-      const onlyA = a.genres.filter((g) => !b.genres.includes(g));
-      const onlyB = b.genres.filter((g) => !a.genres.includes(g));
+      const genresA = effectiveGenres(a);
+      const genresB = effectiveGenres(b);
+      const shared = genresA.filter((g) => genresB.includes(g));
+      const onlyA = genresA.filter((g) => !genresB.includes(g));
+      const onlyB = genresB.filter((g) => !genresA.includes(g));
 
       const res = await fetch("/api/blend", {
         method: "POST",
@@ -54,8 +63,8 @@ export function BlendView() {
         body: JSON.stringify({
           nameA: a.name,
           nameB: b.name,
-          genresA: a.genres,
-          genresB: b.genres,
+          genresA,
+          genresB,
           lovedA: a.loved.map((l) => ({ type: l.type, id: l.id, title: l.title })),
           lovedB: b.loved.map((l) => ({ type: l.type, id: l.id, title: l.title })),
         }),
@@ -66,7 +75,7 @@ export function BlendView() {
 
       // Half the score is how much taste they genuinely share, half is how
       // strongly every recommendation is backed by both sides.
-      const genreTotal = a.genres.length + b.genres.length;
+      const genreTotal = genresA.length + genresB.length;
       const genreScore = genreTotal ? (shared.length * 2) / genreTotal : 0.5;
       const confidence = typeof json.confidence === "number" ? json.confidence : 0;
       const score = scored.length ? Math.round(Math.min(0.99, genreScore * 0.5 + confidence * 0.5) * 100) : 0;
@@ -105,7 +114,7 @@ export function BlendView() {
               <p className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${accent === "accent" ? "text-accent/80" : "text-emerald-300/80"}`}>
                 {label}
               </p>
-              <span className="text-[10px] text-white/25">{p.genres.length} genres · {p.loved.length} loves</span>
+              <span className="text-[10px] text-white/25">{effectiveGenres(p).length} genres · {p.loved.length} loves</span>
             </div>
             <input
               value={p.name}
@@ -197,8 +206,9 @@ export function BlendView() {
                 </div>
               </div>
               <p className="mt-3 text-[11px] leading-relaxed text-white/30">
-                Scored across {detail.pool} candidate titles. Each film earns points for matching your genre lists, for appearing
-                in the orbit of a film you both picked, and extra when it lands in both comfort zones.
+                Scored across {detail.pool} candidate titles. A film must sit on a shelf one of you chose, or in the orbit of a
+                film you picked, and it must be backed by both sides. Extra points go to titles that land in a genre you both
+                chose, and to titles both film lists point at.
               </p>
             </div>
           </div>

@@ -429,6 +429,7 @@ function WorldPoster({ item }: { item: TitleLite }) {
   return (
     <Link
       href={`/title/${item.type}/${item.id}`}
+      prefetch={false}
       className="group/poster block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
     >
       <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10 bg-card">
@@ -534,6 +535,7 @@ function PanelList({
               <Link
                 key={`${item.type}-${item.id}`}
                 href={`/title/${item.type}/${item.id}`}
+                prefetch={false}
                 className="group flex items-center gap-2.5 rounded-lg px-1 py-1.5 transition hover:bg-white/[0.04]"
               >
                 <span className="h-[52px] w-[36px] shrink-0 overflow-hidden rounded border border-white/10">

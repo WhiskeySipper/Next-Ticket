@@ -14,6 +14,7 @@ export function SimilarCard({ item, rank }: { item: SimilarItem; rank?: number }
     <article className="group relative flex gap-3 rounded-xl border border-white/[0.07] bg-[#141312] p-2.5 transition hover:border-accent/30 hover:bg-[#171614]">
       <Link
         href={`/title/${item.type}/${item.id}`}
+        prefetch={false}
         onClick={() => recordView(item)}
         className="poster-tile relative h-[138px] w-[92px] shrink-0 overflow-hidden rounded-lg border border-white/10"
       >
@@ -27,7 +28,7 @@ export function SimilarCard({ item, rank }: { item: SimilarItem; rank?: number }
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-1.5">
-          <Link href={`/title/${item.type}/${item.id}`} onClick={() => recordView(item)} className="min-w-0">
+          <Link href={`/title/${item.type}/${item.id}`} prefetch={false} onClick={() => recordView(item)} className="min-w-0">
             <h3 className="truncate text-[14px] font-semibold leading-tight text-white transition group-hover:text-accent">
               {item.title}
             </h3>
@@ -71,6 +72,7 @@ export function SimilarCard({ item, rank }: { item: SimilarItem; rank?: number }
           />
           <Link
             href={`/title/${item.type}/${item.id}`}
+            prefetch={false}
             aria-label={`Open ${item.title}`}
             className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-white/10 text-white/45 transition hover:border-accent/40 hover:text-accent"
           >

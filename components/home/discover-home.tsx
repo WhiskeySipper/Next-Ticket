@@ -248,6 +248,7 @@ function RailCard({ item }: { item: TitleLite }) {
   return (
     <Link
       href={`/title/${item.type}/${item.id}`}
+      prefetch={false}
       className="poster-card group relative block w-[18vw] min-w-[52px] max-w-[82px] shrink-0 snap-start outline-none focus-visible:ring-2 focus-visible:ring-accent/70 sm:w-[116px] sm:max-w-none lg:w-[140px]"
     >
       <div className="poster-tile relative aspect-[0.72] overflow-hidden rounded-[5px] border border-white/[0.08] bg-card sm:rounded-[8px]">

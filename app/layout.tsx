@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preconnect } from "react-dom";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { IdentityProvider } from "@/components/identity";
@@ -44,6 +45,9 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Posters are the heaviest thing on a shelf; open the CDN connection early.
+  preconnect("https://image.tmdb.org", { crossOrigin: "anonymous" });
+
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <body className="font-sans antialiased">

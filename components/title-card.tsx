@@ -28,6 +28,7 @@ export function TitleCard({
     >
       <Link
         href={href}
+        prefetch={false}
         onClick={() => recordView(item)}
         className="block rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
       >
