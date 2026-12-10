@@ -11,7 +11,9 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    "run_worker_first": true
+    // Let Cloudflare serve hashed files in /_next/static directly, with long
+    // cache life. Only page and API requests reach the Worker.
+    "run_worker_first": false
   },
   "services": [
     {
