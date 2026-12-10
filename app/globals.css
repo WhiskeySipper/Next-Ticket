@@ -73,6 +73,31 @@ body::before {
   background: #3a3632;
 }
 
+/* ---- phone app shell ------------------------------------------------
+   Phones get the feel of an installed app: no tap flash, no double-tap
+   zoom on buttons, no rubber-band overscroll, and text that does not zoom
+   the page when an input takes focus. */
+@media (max-width: 1023px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+  /* iOS Safari zooms any field under 16px, so phone fields stay at 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;

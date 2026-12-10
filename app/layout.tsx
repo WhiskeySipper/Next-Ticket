@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { IdentityProvider } from "@/components/identity";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { RoomGate } from "@/components/room-gate";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
@@ -40,6 +41,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0d0b09",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteNav />
             <main className="min-h-[70vh]">{children}</main>
             <SiteFooter />
+            <MobileTabBar />
           </RoomGate>
         </IdentityProvider>
       </body>

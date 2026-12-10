@@ -304,7 +304,7 @@ export function WorldMoviesView() {
                     {label.name}
                   </>
                 ) : (
-                  <span className="text-white/40">Hover a country · drag to spin</span>
+                  <span className="text-white/40">Tap a country · drag to spin</span>
                 )}
               </span>
               {selected && (

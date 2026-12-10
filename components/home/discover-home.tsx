@@ -167,27 +167,27 @@ function HomeHero() {
         <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3 sm:gap-2">
           <Link
             href="/pick"
-            className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1.5 text-[7px] font-bold uppercase tracking-[0.04em] text-[#1a1206] shadow-[0_8px_24px_-14px_rgba(217,165,102,0.85)] transition hover:bg-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.04em] text-[#1a1206] shadow-[0_8px_24px_-14px_rgba(217,165,102,0.85)] transition hover:bg-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconTicket width={9} height={9} /> Pick For Me
+            <IconTicket width={12} height={12} className="sm:h-[9px] sm:w-[9px]" /> Pick For Me
           </Link>
           <Link
             href="/blend"
-            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconUsers width={9} height={9} /> Blend
+            <IconUsers width={12} height={12} className="sm:h-[9px] sm:w-[9px]" /> Blend
           </Link>
           <Link
             href="/movies-like"
-            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconFilm width={9} height={9} /> Movies Like
+            <IconFilm width={12} height={12} className="sm:h-[9px] sm:w-[9px]" /> Movies Like
           </Link>
           <Link
             href="/movie-map"
-            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/30 px-3 py-2.5 text-[10.5px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
-            <IconMap width={9} height={9} /> Movie Map
+            <IconMap width={12} height={12} className="sm:h-[9px] sm:w-[9px]" /> Movie Map
           </Link>
         </div>
       </div>

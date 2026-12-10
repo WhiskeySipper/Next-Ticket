@@ -165,6 +165,14 @@ export function SiteNav() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setSearch(true)}
+              className={`grid ${header.control} place-items-center rounded-full text-white/75 lg:hidden`}
+              aria-label="Search movies, shows, people"
+            >
+              <IconSearch width={17} height={17} />
+            </button>
+
             <Link
               href="/profile"
               className={`relative grid ${header.profile} place-items-center overflow-hidden rounded-full border border-white/15 bg-[linear-gradient(150deg,#4a3a28,#1b1714)] font-bold text-white/85 transition hover:border-accent/50`}

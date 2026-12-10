@@ -4,7 +4,7 @@ import { IconTicket } from "./icons";
 
 export function SiteFooter() {
   return (
-    <footer className="relative mt-24 border-t border-white/8 bg-[#0b0b0a]">
+    <footer className="relative mt-14 border-t border-white/8 bg-[#0b0b0a] sm:mt-24">
       <div
         className="h-2 w-full opacity-60"
         style={{
@@ -13,7 +13,7 @@ export function SiteFooter() {
           backgroundColor: "#1b1917",
         }}
       />
-      <div className="mx-auto max-w-[1400px] px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-[1400px] px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
@@ -33,7 +33,7 @@ export function SiteFooter() {
             { title: "Discover", links: DISCOVER_NAV },
             { title: "Yours", links: PERSONAL_NAV },
           ].map((col) => (
-            <div key={col.title}>
+            <div key={col.title} className="hidden md:block">
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/35">{col.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
@@ -48,7 +48,7 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/8 pt-6 text-[11px] leading-relaxed text-white/30 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-3 border-t border-white/8 pt-6 sm:mt-12 text-[11px] leading-relaxed text-white/30 sm:flex-row sm:items-center sm:justify-between">
           <p>
             This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings are shown per source and never
             combined.

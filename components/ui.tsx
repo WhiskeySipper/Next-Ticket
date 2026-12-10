@@ -165,7 +165,9 @@ export function Pill({
       onClick={onClick}
       aria-pressed={active}
       className={`rounded-full border transition ${
-        size === "sm" ? "px-3 py-1.5 text-[11px]" : "px-4 py-2 text-xs"
+        size === "sm"
+          ? "min-h-[38px] px-3 py-2 text-[12.5px] sm:min-h-0 sm:px-3 sm:py-1.5 sm:text-[11px]"
+          : "min-h-[38px] px-4 py-2 text-[13px] sm:min-h-0 sm:text-xs"
       } font-medium ${
         active
           ? "border-accent bg-accent text-[#171006] shadow-[0_6px_20px_-8px_rgba(217,165,102,0.8)]"

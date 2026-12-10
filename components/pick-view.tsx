@@ -40,8 +40,8 @@ const EMPTY: BuilderAnswers = {
 function ChipRow({ label, options, value, onChange }: { label: string; options: readonly string[]; value: string; onChange: (v: string) => void }) {
   return (
     <div className="border-b border-white/[0.06] py-2.5 last:border-0">
-      <p className="mb-1.5 text-[10.5px] text-white/40">{label}</p>
-      <div className="flex flex-wrap gap-1.5">
+      <p className="mb-1.5 text-[11px] text-white/40 sm:text-[10.5px]">{label}</p>
+      <div className="flex flex-wrap gap-2 sm:gap-1.5">
         {options.map((o) => {
           const active = value === o;
           return (
@@ -50,7 +50,7 @@ function ChipRow({ label, options, value, onChange }: { label: string; options: 
               type="button"
               onClick={() => onChange(o)}
               aria-pressed={active}
-              className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+              className={`inline-flex min-h-[38px] items-center rounded-full border px-3 py-2 text-[12.5px] transition sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px] ${
                 active
                   ? "border-accent bg-accent/15 text-accent"
                   : "border-white/10 bg-white/[0.02] text-white/60 hover:border-white/25 hover:text-white"
@@ -71,10 +71,10 @@ function Check({ on, label, onClick }: { on: boolean; label: string; onClick: ()
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className="flex w-full items-center gap-2 rounded-md py-1 text-left text-[11.5px] text-white/60 transition hover:text-white"
+      className="flex min-h-[36px] w-full items-center gap-2 rounded-md py-2 text-left text-[13px] text-white/60 transition hover:text-white sm:min-h-0 sm:py-1 sm:text-[11.5px]"
     >
       <span
-        className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded border ${
+        className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded border sm:h-3.5 sm:w-3.5 ${
           on ? "border-accent bg-accent text-[#171006]" : "border-white/20"
         }`}
       >
