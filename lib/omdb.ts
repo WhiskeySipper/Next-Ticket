@@ -31,7 +31,7 @@ const pct = (value?: string): number | null => {
 
 /** OMDb answers a dropped or throttled call with HTTP 200 and this body. */
 const TRANSIENT = /limit|getting data|temporar|try again|too many|unavailable/i;
-const ATTEMPTS = 3;
+const ATTEMPTS = 2;
 
 /**
  * Ask OMDb once, and ask again when the reply says the call was dropped.

@@ -12,6 +12,13 @@ const cache = new Map<string, { score: number | null; at: number }>();
 const inFlight = new Map<string, Promise<number | null>>();
 /** OMDb drops calls when many arrive at once, so the pool stays small. */
 const CONCURRENCY = 4;
+/**
+ * A Worker allows 50 outgoing calls per request. Each title needs one TMDB call
+ * and one or two OMDb calls, so a request keeps to 12 titles.
+ */
+const MAX_ITEMS = 12;
+/** IMDb ids are stable, so a retry does not ask TMDB again. */
+const imdbIds = new Map<string, string | null>();
 /** A page load asks for several batches at once, so the OMDb cap is shared. */
 const OMDB_PARALLEL = 3;
 let omdbActive = 0;
@@ -35,13 +42,17 @@ async function withOmdbSlot<T>(fn: () => Promise<T>): Promise<T> {
 /** Titles that came back empty get a second, slower pass. */
 const RETRY_GAP_MS = 200;
 
-async function lookup(type: string, id: number): Promise<number | null> {
-  let imdbId: string | null = null;
-  try {
-    const ext = await tmdb<{ imdb_id?: string | null }>(`/${type}/${id}/external_ids`, {}, 60 * 60 * 24);
-    imdbId = ext?.imdb_id ?? null;
-  } catch {
-    imdbId = null;
+async function lookup(key: string, type: string, id: number): Promise<number | null> {
+  let imdbId = imdbIds.get(key) ?? null;
+  if (imdbId === null && !imdbIds.has(key)) {
+    try {
+      const ext = await tmdb<{ imdb_id?: string | null }>(`/${type}/${id}/external_ids`, {}, 60 * 60 * 24);
+      imdbId = ext?.imdb_id ?? null;
+    } catch {
+      imdbId = null;
+    }
+    // Only a known link is remembered, so a dropped TMDB call is asked again.
+    if (imdbId) imdbIds.set(key, imdbId);
   }
 
   const ratings = await withOmdbSlot(() => fetchRatings(imdbId, null, 0));
@@ -60,7 +71,7 @@ async function scoreOne(raw: string, fresh = false): Promise<{ key: string; scor
 
   let pending = inFlight.get(raw);
   if (!pending) {
-    pending = lookup(type, id).finally(() => inFlight.delete(raw));
+    pending = lookup(raw, type, id).finally(() => inFlight.delete(raw));
     inFlight.set(raw, pending);
   }
 
@@ -115,7 +126,7 @@ export async function GET(request: Request) {
         .map((s) => s.trim())
         .filter(Boolean),
     ),
-  ].slice(0, 24);
+  ].slice(0, MAX_ITEMS);
 
   const ratings: Record<string, number> = {};
   let missing = 0;
