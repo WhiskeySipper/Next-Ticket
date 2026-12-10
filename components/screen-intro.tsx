@@ -89,7 +89,9 @@ export function ScreenIntro({
       <div className="relative flex flex-col items-center">
         <div className="intro-disc" />
 
-        <svg viewBox="0 0 200 200" className="intro-art relative h-[46vh] max-h-[320px] w-auto" aria-hidden>
+        {/* Square art, sized by the shortest of the height, a cap, and the width,
+            so it keeps its margin on a narrow phone. */}
+        <svg viewBox="0 0 200 200" className="intro-art relative aspect-square h-auto w-[min(46vh,320px,70vw)]" aria-hidden>
           <defs>
             <linearGradient id="introCream" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#fdf1cf" />
@@ -114,10 +116,10 @@ export function ScreenIntro({
           )}
         </svg>
 
-        <p className="intro-word mt-7 font-[family-name:var(--font-display)] text-[clamp(22px,4vw,34px)] uppercase leading-none tracking-[0.34em] text-[#fdf1cf]">
+        <p className="intro-word mt-7 max-w-[calc(100vw-2rem)] px-2 text-center font-[family-name:var(--font-display)] text-[clamp(20px,4vw,34px)] uppercase leading-none tracking-[0.28em] text-[#fdf1cf] sm:tracking-[0.34em]">
           {label}
         </p>
-        <span className="intro-rule mt-4 block h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent" />
+        <span className="intro-rule mt-4 block h-px w-[min(10rem,35vw)] bg-gradient-to-r from-transparent via-accent to-transparent" />
       </div>
 
       <span className="intro-flash pointer-events-none absolute inset-0" />
