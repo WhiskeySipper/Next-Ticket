@@ -127,7 +127,7 @@ export function useImdbScore(
     // Cards already on screen start immediately; the observer only handles the
     // rest as they scroll in. (Background tabs throttle IO callbacks.)
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight + 600 && rect.bottom > -600 && rect.left < window.innerWidth + 900) {
+    if (rect.top < window.innerHeight + 600 && rect.bottom > -600) {
       wake();
       return () => {
         waiters.get(key)?.delete(setScore);
@@ -148,8 +148,7 @@ export function useImdbScore(
           wake();
         }
       },
-      // A rail runs sideways, so the margin is wide on the left and right too.
-      { rootMargin: "600px 900px" },
+      { rootMargin: "600px 0px" },
     );
     io.observe(el);
 
