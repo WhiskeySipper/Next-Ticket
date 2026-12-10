@@ -9,6 +9,7 @@ import { Poster } from "@/components/poster";
 import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
 import { Skeleton } from "@/components/ui";
+import { PageIntro } from "@/components/screen-intro";
 import { useStore } from "@/components/store";
 
 export type RowsPayload = {
@@ -49,6 +50,8 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
   return (
     <div className="bg-[#120d09] pb-8">
+      <PageIntro label="Discover" art="discover" />
+
       <HomeHero />
 
       <div className="mx-auto max-w-[1400px] px-2 sm:px-5 lg:px-6">

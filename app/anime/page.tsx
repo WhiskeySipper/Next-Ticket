@@ -7,6 +7,7 @@ export default function AnimePage() {
     <BrowseView
       media="anime"
       title="Anime"
+      intro="anime"
       blurb="Hand-drawn worlds, devastating endings and the occasional talking cat. Japanese animation, from comfort rewatches to full-heartbreak territory."
     />
   );

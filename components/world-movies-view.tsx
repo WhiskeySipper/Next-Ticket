@@ -7,6 +7,7 @@ import type { TitleLite } from "@/lib/types";
 import { IconFilm, IconSparkles, IconStar } from "./icons";
 import { Poster } from "./poster";
 import { PosterScore } from "./poster-score";
+import { ScreenIntro } from "./screen-intro";
 import type { GlobeAnchor } from "./world/globe";
 import {
   COUNTRIES,
@@ -54,6 +55,7 @@ export function WorldMoviesView() {
   const [data, setData] = useState<WorldPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [globeReady, setGlobeReady] = useState(false);
 
   const anchor = useRef<GlobeAnchor>({ x: 0, y: 0, visible: false });
   const stageRef = useRef<HTMLDivElement>(null);
@@ -76,6 +78,19 @@ export function WorldMoviesView() {
   };
 
   useEffect(() => setMounted(true), []);
+
+  // The intro lifts only once the 3D globe has drawn, so the first thing seen
+  // is the finished page, not a spinner.
+  useEffect(() => {
+    if (!mounted || globeReady) return;
+    const id = window.setInterval(() => {
+      if (stageRef.current?.querySelector("canvas")) {
+        setGlobeReady(true);
+        window.clearInterval(id);
+      }
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [mounted, globeReady]);
 
   useEffect(() => {
     if (!selected) {
@@ -199,6 +214,8 @@ export function WorldMoviesView() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-5 sm:px-6">
+      <ScreenIntro ready={mounted && globeReady} label="Movie Globe" art="globe" />
+
       <header className="max-w-3xl">
         <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent/80">
           <IconFilm width={13} height={13} /> Movie Globe

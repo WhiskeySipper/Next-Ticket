@@ -7,6 +7,7 @@ export default function MoviesPage() {
     <BrowseView
       media="movie"
       title="Movies"
+      intro="clapper"
       blurb="Every shelf in the lobby — blockbusters, festival darlings and the films nobody told you about."
     />
   );

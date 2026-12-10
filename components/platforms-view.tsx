@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PlatformCard } from "@/lib/platforms";
 import { PLATFORM_REGION_LABEL } from "@/lib/platforms";
 import { IconFilm } from "./icons";
+import { PageIntro } from "./screen-intro";
 
 /**
  * The "Channels & Apps" board: every service as its own rounded logo tile,
@@ -16,6 +17,8 @@ export function PlatformsView({
 }) {
   return (
     <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-8 sm:px-6">
+      <PageIntro label="Platforms" art="platforms" />
+
       <header className="max-w-2xl">
         <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-accent/80">
           <IconFilm width={13} height={13} /> Platforms

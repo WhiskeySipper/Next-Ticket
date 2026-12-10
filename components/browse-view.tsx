@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Section, TitleLite } from "@/lib/types";
+import type { TitleLite } from "@/lib/types";
 import { Q_GENRES } from "@/lib/brand";
+import { ScreenIntro } from "./screen-intro";
 import { IconPlay } from "./icons";
-import { Poster } from "./poster";
 import { PosterScore } from "./poster-score";
 import { TitleCard } from "./title-card";
 import { EmptyState, Skeleton } from "./ui";
@@ -84,10 +84,13 @@ export function BrowseView({
   media,
   title,
   blurb,
+  intro,
 }: {
   media: Media;
   title: string;
   blurb: string;
+  /** Plays the intro art while the first shelf loads. */
+  intro?: "clapper" | "camera" | "anime";
 }) {
   const router = useRouter();
   const [items, setItems] = useState<TitleLite[]>([]);
@@ -98,7 +101,6 @@ export function BrowseView({
   const [error, setError] = useState<string | null>(null);
   const [configured, setConfigured] = useState(true);
   const [featured, setFeatured] = useState<TitleLite | null>(null);
-  const [upcoming, setUpcoming] = useState<TitleLite[]>([]);
 
   const [genre, setGenre] = useState("");
   const [decade, setDecade] = useState("");
@@ -149,21 +151,6 @@ export function BrowseView({
     load(1, false);
   }, [load]);
 
-  // The upcoming rail lives in the lobby rows; fetched once per visit.
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/rows")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json: { sections?: Section[] } | null) => {
-        const row = json?.sections?.find((s) => s.id === "upcoming");
-        if (alive && row?.items?.length) setUpcoming(row.items.slice(0, 14));
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, []);
-
   const activeFilters =
     [genre, decade, language, minVote !== "any" ? minVote : "", sort !== "popularity" ? sort : ""].filter(Boolean)
       .length;
@@ -177,7 +164,7 @@ export function BrowseView({
   };
 
   const pickRandom = () => {
-    const pool = items.length ? items : upcoming;
+    const pool = items;
     if (!pool.length) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     router.push(`/title/${pick.type}/${pick.id}`);
@@ -185,6 +172,8 @@ export function BrowseView({
 
   return (
     <div className="pb-12">
+      {intro && <ScreenIntro ready={!loading} label={title} art={intro} />}
+
       {/* Billboard — the featured film of the moment */}
       <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
@@ -281,65 +270,6 @@ export function BrowseView({
             </button>
           )}
         </div>
-
-        {/* genre strip */}
-        <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          <button
-            type="button"
-            onClick={() => setGenre("")}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
-              genre === ""
-                ? "border-accent bg-accent text-[#171006]"
-                : "border-white/10 text-white/55 hover:border-white/25 hover:text-white"
-            }`}
-          >
-            All
-          </button>
-          {Q_GENRES.map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => setGenre(genre === g ? "" : g)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-medium transition ${
-                genre === g
-                  ? "border-accent bg-accent text-[#171006]"
-                  : "border-white/10 text-white/55 hover:border-white/25 hover:text-white"
-              }`}
-            >
-              {g}
-            </button>
-          ))}
-        </div>
-
-        {/* upcoming */}
-        {upcoming.length > 0 && (
-          <section className="mt-8">
-            <div className="mb-3 flex items-end justify-between gap-3">
-              <h3 className="font-[family-name:var(--font-display)] text-[20px] text-white">Upcoming</h3>
-              <span className="truncate text-[11px] text-white/30">Coming soon to a screen near you</span>
-            </div>
-            <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-              {upcoming.map((item) => (
-                <Link
-                  key={`up-${item.type}-${item.id}`}
-                  href={`/title/${item.type}/${item.id}`}
-                  className="group flex w-[186px] shrink-0 items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.02] p-2 transition hover:border-accent/35 hover:bg-white/[0.04]"
-                >
-                  <div className="h-[66px] w-11 shrink-0 overflow-hidden rounded-md border border-white/10">
-                    <Poster item={item} compact sizes="44px" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[8.5px] font-semibold uppercase tracking-[0.16em] text-accent/70">Coming soon</p>
-                    <p className="mt-0.5 line-clamp-2 text-[12px] font-medium leading-tight text-white/90 group-hover:text-white">
-                      {item.title}
-                    </p>
-                    <p className="mt-0.5 text-[10px] text-white/35">{item.year ?? "TBA"}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
 
         {!configured && (
           <p className="mt-5 text-[11px] leading-relaxed text-white/35">
