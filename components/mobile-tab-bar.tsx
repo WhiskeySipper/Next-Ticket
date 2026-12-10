@@ -2,15 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconFilm, IconShuffle, IconTicket, IconTicketStar, IconUsers } from "./icons";
+import { IconFilm, IconMap, IconPlay, IconSparkles, IconTicket } from "./icons";
 
-/** The phone app bar: the five places a ticket-holder goes most. */
+/** The phone app bar: the five shelves a ticket-holder browses most. */
 const TABS = [
   { href: "/", label: "Discover", Icon: IconTicket },
   { href: "/movies", label: "Movies", Icon: IconFilm },
-  { href: "/pick", label: "Pick", Icon: IconShuffle },
-  { href: "/blend", label: "Blend", Icon: IconUsers },
-  { href: "/profile", label: "Profile", Icon: IconTicketStar },
+  { href: "/tv", label: "TV Shows", Icon: IconPlay },
+  { href: "/anime", label: "Anime", Icon: IconSparkles },
+  { href: "/platforms", label: "Platforms", Icon: IconMap },
 ];
 
 export function MobileTabBar() {
@@ -28,7 +28,12 @@ export function MobileTabBar() {
       >
         <div className="mx-auto flex max-w-[560px] items-stretch">
           {TABS.map(({ href, label, Icon }) => {
-            const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+            const active =
+              href === "/"
+                ? pathname === "/"
+                : href === "/platforms"
+                  ? pathname.startsWith("/platform")
+                  : pathname.startsWith(href);
             return (
               <Link
                 key={href}
