@@ -21,10 +21,7 @@ export function MobileTabBar() {
 
   return (
     <>
-      <div
-        aria-hidden
-        className="h-[calc(56px+env(safe-area-inset-bottom))] bg-[#0b0b0a] lg:hidden"
-      />
+      <div aria-hidden className="h-[calc(56px+env(safe-area-inset-bottom))] lg:hidden" />
       <nav
         aria-label="App tabs"
         className="fixed inset-x-0 bottom-0 z-[110] border-t border-white/[0.07] bg-[#0d0b09]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
