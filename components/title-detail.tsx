@@ -10,6 +10,17 @@ import { TitleCard } from "./title-card";
 import { Scroller } from "./row";
 import { SectionHeading, Skeleton } from "./ui";
 import { useStore, useToast } from "./store";
+import { useIdentity } from "./identity";
+
+/**
+ * Where each ticket-holder streams from, for the redirect button by Play.
+ * Cinejoy takes a search term as `?q=`; 7Movies only opens its search box with
+ * `?search=1` and reads no term from the address.
+ */
+const WATCH_SITES: Record<string, { name: string; url: string; takesQuery: boolean }> = {
+  Whiskeyy: { name: "Cinejoy", url: "https://cinejoy.pk/search", takesQuery: true },
+  Matildaa: { name: "7Movies", url: "https://7movies.mn/?search=1", takesQuery: false },
+};
 
 const LANG_NAMES: Record<string, string> = {
   en: "English", hi: "Hindi", ml: "Malayalam", ta: "Tamil", te: "Telugu", ko: "Korean",
@@ -37,6 +48,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const { recordView, hasVerse } = useStore();
+  const { identity } = useIdentity();
   const toast = useToast();
   const [trailerOpen, setTrailerOpen] = useState(false);
   const [tab, setTab] = useState<TabId>("about");
@@ -108,6 +120,13 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
     : detail.year ?? "Not available";
   const productionCompanies = detail.productionCompanies ?? [];
   const inVerse = hasVerse(detail);
+  // Guests have no streaming site of their own, so the button stays hidden.
+  const watchSite = identity && !identity.guest ? WATCH_SITES[identity.who] : undefined;
+  const watchUrl = watchSite
+    ? watchSite.takesQuery
+      ? `${watchSite.url}?q=${encodeURIComponent(detail.title)}`
+      : watchSite.url
+    : "";
 
   const share = async () => {
     const url = typeof window !== "undefined" ? window.location.href : "";
@@ -235,6 +254,18 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   <IconPlay width={13} height={13} fill="currentColor" />
                   Play
                 </button>
+                {watchSite && (
+                  <a
+                    href={watchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Search on ${watchSite.name}`}
+                    title={`Search on ${watchSite.name}`}
+                    className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
+                  >
+                    <IconExternal width={14} height={14} />
+                  </a>
+                )}
                 <button
                   onClick={() => {
                     if (detail.type === "movie") {
