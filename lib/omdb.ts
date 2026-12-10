@@ -29,8 +29,12 @@ const pct = (value?: string): number | null => {
   return Number.isFinite(n) ? Math.round(n) : null;
 };
 
-/** OMDb answers a dropped or throttled call with HTTP 200 and this body. */
-const TRANSIENT = /limit|getting data|temporar|try again|too many|unavailable/i;
+/** OMDb answers a dropped call with HTTP 200 and this body. */
+const TRANSIENT = /getting data|temporar|try again|too many|unavailable|invalid response/i;
+/** The daily call allowance is spent: asking again only wastes calls. */
+const LIMIT = /limit reached/i;
+const LIMIT_PAUSE_MS = 1000 * 60 * 15;
+let pausedUntil = 0;
 const ATTEMPTS = 2;
 
 /**
@@ -39,6 +43,8 @@ const ATTEMPTS = 2;
  * hide a real score for a day.
  */
 async function requestOmdb(url: URL): Promise<OmdbResponse | null> {
+  if (Date.now() < pausedUntil) return null;
+
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
 
@@ -56,7 +62,12 @@ async function requestOmdb(url: URL): Promise<OmdbResponse | null> {
 
     const data = (await res.json().catch(() => null)) as OmdbResponse | null;
     if (!data) continue;
-    if (data.Response === "False" && TRANSIENT.test(String(data.Error ?? ""))) continue;
+    const message = String(data.Error ?? "");
+    if (data.Response === "False" && LIMIT.test(message)) {
+      pausedUntil = Date.now() + LIMIT_PAUSE_MS;
+      return null;
+    }
+    if (data.Response === "False" && TRANSIENT.test(message)) continue;
     return data;
   }
   return null;
