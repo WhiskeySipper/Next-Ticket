@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Section, TitleLite } from "@/lib/types";
-import { IconChevronRight, IconFilm, IconMap, IconSearch, IconTicket } from "@/components/icons";
+import { IconChevronRight, IconFilm, IconMap, IconSearch, IconTicket, IconUsers } from "@/components/icons";
 import { Poster } from "@/components/poster";
 import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
@@ -170,6 +170,12 @@ function HomeHero() {
             className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1.5 text-[7px] font-bold uppercase tracking-[0.04em] text-[#1a1206] shadow-[0_8px_24px_-14px_rgba(217,165,102,0.85)] transition hover:bg-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
           >
             <IconTicket width={9} height={9} /> Pick For Me
+          </Link>
+          <Link
+            href="/blend"
+            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/30 px-2.5 py-1.5 text-[7px] font-medium uppercase tracking-[0.04em] text-white/90 backdrop-blur transition hover:border-accent/60 hover:text-accent-2 sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[9px]"
+          >
+            <IconUsers width={9} height={9} /> Blend
           </Link>
           <Link
             href="/movies-like"
