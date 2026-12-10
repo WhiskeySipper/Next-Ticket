@@ -33,7 +33,7 @@ export function SimilarCard({ item, rank }: { item: SimilarItem; rank?: number }
             </h3>
             <p className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-white/40">
               {item.year ?? "—"}
-              <PosterScore type={item.type} id={item.id} variant="inline" />
+              <PosterScore type={item.type} id={item.id} vote={item.vote} releaseDate={item.releaseDate} variant="inline" />
               {item.type === "tv" && <span className="text-white/25">· TV</span>}
             </p>
           </Link>

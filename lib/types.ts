@@ -11,6 +11,8 @@ export type TitleLite = {
   overview: string;
   /** TMDB user score /10 — never presented as an IMDb score. */
   vote: number | null;
+  /** ISO release (or first-air) date from the provider, when it has one. */
+  releaseDate?: string | null;
   votes: number;
   genres: string[];
   popularity: number;

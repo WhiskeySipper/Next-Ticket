@@ -291,7 +291,7 @@ export function PickView() {
                       <p className="line-clamp-2 text-[11.5px] font-semibold leading-tight text-white">{item.title}</p>
                       <p className="mt-0.5 text-[9.5px] text-white/45">
                         {item.year ?? "—"}{" "}
-                        <PosterScore type={item.type} id={item.id} variant="inline" />
+                        <PosterScore type={item.type} id={item.id} vote={item.vote} releaseDate={item.releaseDate} variant="inline" />
                       </p>
                     </div>
                     <div className="absolute right-1.5 top-1.5">

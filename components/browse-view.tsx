@@ -230,7 +230,12 @@ export function BrowseView({
                 >
                   More info
                 </Link>
-                <PosterScore type={featured.type} id={featured.id} />
+                <PosterScore
+                  type={featured.type}
+                  id={featured.id}
+                  vote={featured.vote}
+                  releaseDate={featured.releaseDate}
+                />
               </div>
             </div>
           ) : (

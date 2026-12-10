@@ -234,7 +234,7 @@ function RailCard({ item }: { item: TitleLite }) {
         <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(9,7,6,0.55)_70%,rgba(9,7,6,0.92)_100%)]" />
 
         <div className="absolute left-1 top-1 z-20 sm:left-2 sm:top-2">
-          <PosterScore type={item.type} id={item.id} />
+          <PosterScore type={item.type} id={item.id} vote={item.vote} releaseDate={item.releaseDate} />
         </div>
 
         <div className="poster-reveal absolute inset-x-0 bottom-0 p-1.5 sm:p-2.5">

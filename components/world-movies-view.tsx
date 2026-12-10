@@ -426,7 +426,7 @@ function WorldPoster({ item }: { item: TitleLite }) {
             {language ? ` · ${language}` : ""}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9.5px]">
-            <PosterScore type={item.type} id={item.id} variant="inline" />
+            <PosterScore type={item.type} id={item.id} vote={item.vote} releaseDate={item.releaseDate} variant="inline" />
             {item.vote !== null && (
               <span className="inline-flex items-center gap-0.5 text-white/50">
                 <span className="text-white/25">·</span>

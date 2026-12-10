@@ -124,6 +124,7 @@ export function toLite(raw: Raw, fallbackType: MediaType = "movie"): TitleLite {
     backdrop: img(raw.backdrop_path, "w1280"),
     overview: raw.overview ?? "",
     vote: typeof raw.vote_average === "number" && raw.vote_average > 0 ? Number(raw.vote_average.toFixed(1)) : null,
+    releaseDate: date,
     votes: raw.vote_count ?? 0,
     genres: Array.isArray(raw.genres)
       ? raw.genres.map((g: Raw) => g.name)

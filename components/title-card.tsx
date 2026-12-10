@@ -40,7 +40,7 @@ export function TitleCard({
           <div className="poster-veil pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_40%,rgba(9,7,6,0.62)_70%,rgba(9,7,6,0.95)_100%)]" />
 
           <div className="absolute left-2 top-2">
-            <PosterScore type={item.type} id={item.id} />
+            <PosterScore type={item.type} id={item.id} vote={item.vote} releaseDate={item.releaseDate} />
           </div>
 
           <div className="poster-reveal absolute inset-x-0 bottom-0 p-2.5">
