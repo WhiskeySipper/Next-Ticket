@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 /** How long the art stays, so its move is always seen. */
 const MIN_MS = 1500;
@@ -11,7 +12,7 @@ const OUT_MS = 520;
 
 const INK = "#191410";
 
-type Art = "clapper" | "camera" | "globe" | "platforms" | "discover" | "anime";
+type Art = "clapper" | "camera" | "globe" | "platforms" | "discover" | "anime" | "ticket";
 
 /**
  * A short intro over a lobby shelf while it loads behind: a clapperboard for
@@ -22,16 +23,27 @@ export function ScreenIntro({
   ready,
   label,
   art = "clapper",
+  holdMs = MIN_MS,
+  onDone,
 }: {
   ready: boolean;
   label: string;
   art?: Art;
+  /** How long to hold before closing. */
+  holdMs?: number;
+  /** Called once the overlay has left. */
+  onDone?: () => void;
 }) {
   const [done, setDone] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const start = useRef(0);
+  const doneCb = useRef(onDone);
+  doneCb.current = onDone;
 
   useEffect(() => {
+    // A portal on the body, so a card's transform cannot trap the overlay.
+    setHost(document.body);
     start.current = performance.now();
     document.body.style.overflow = "hidden";
     return () => {
@@ -47,10 +59,10 @@ export function ScreenIntro({
 
   useEffect(() => {
     if (!ready || closing) return;
-    const wait = Math.max(0, MIN_MS - (performance.now() - start.current));
+    const wait = Math.max(0, holdMs - (performance.now() - start.current));
     const t = setTimeout(() => setClosing(true), wait);
     return () => clearTimeout(t);
-  }, [ready, closing]);
+  }, [ready, closing, holdMs]);
 
   useEffect(() => {
     if (!closing) return;
@@ -60,9 +72,13 @@ export function ScreenIntro({
     return () => clearTimeout(t);
   }, [closing]);
 
-  if (done) return null;
+  useEffect(() => {
+    if (done) doneCb.current?.();
+  }, [done]);
 
-  return (
+  if (done || !host) return null;
+
+  return createPortal(
     <div
       className={`intro-screen fixed inset-0 z-[180] grid place-items-center bg-[#0d0b09] ${closing ? "intro-screen--out" : ""}`}
       role="status"
@@ -91,6 +107,8 @@ export function ScreenIntro({
             <PlatformTiles />
           ) : art === "discover" ? (
             <Magnifier />
+          ) : art === "ticket" ? (
+            <TicketArt />
           ) : (
             <AnimeMascot />
           )}
@@ -103,7 +121,8 @@ export function ScreenIntro({
       </div>
 
       <span className="intro-flash pointer-events-none absolute inset-0" />
-    </div>
+    </div>,
+    host,
   );
 }
 
@@ -300,6 +319,35 @@ function PlatformTiles() {
         </g>
       ))}
     </g>
+  );
+}
+
+/** Two tickets, the front one stamped, for a Movieverse add. */
+function TicketArt() {
+  return (
+    <>
+      {/* the ticket tucked behind, which slides in first */}
+      <g className="intro-ticket-back" style={{ transformOrigin: "107px 74px" }}>
+        <rect x="68" y="52" width="78" height="44" rx="7" fill="url(#introCream)" stroke={INK} strokeWidth="6" />
+        <path d="M130 52 V96" stroke={INK} strokeWidth="4" strokeDasharray="2 4" />
+      </g>
+
+      {/* the front ticket, with its star and tear line */}
+      <g className="intro-ticket-front" style={{ transformOrigin: "100px 118px" }}>
+        <rect x="50" y="90" width="100" height="56" rx="8" fill="url(#introCream)" stroke={INK} strokeWidth="7" />
+        <path d="M124 90 V146" stroke={INK} strokeWidth="4.5" strokeDasharray="2 4" />
+        <g className="intro-ticket-star" style={{ transformOrigin: "82px 118px" }}>
+          <path
+            d="m12 3 2.9 5.9 6.6.9-4.8 4.6 1.2 6.6L12 18l-5.9 3 1.2-6.6L2.5 9.8l6.6-.9L12 3Z"
+            transform="translate(82 118) scale(1.15) translate(-12 -12.4)"
+            fill="url(#introCream)"
+            stroke={INK}
+            strokeWidth="4.2"
+            strokeLinejoin="round"
+          />
+        </g>
+      </g>
+    </>
   );
 }
 

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import type { TitleLite } from "@/lib/types";
-import { IconCheck, IconCopy, IconExternal, IconHeart, IconTicketAdd, IconClose } from "./icons";
+import { IconCheck, IconCopy, IconExternal, IconTicketAdd, IconTicketStar, IconClose } from "./icons";
+import { ScreenIntro } from "./screen-intro";
 import { useStore, useToast } from "./store";
 
 type VerseSubject = Pick<TitleLite, "id" | "type" | "title" | "year" | "overview" | "poster"> & {
@@ -158,9 +159,11 @@ export function MovieverseModal({
   );
 }
 
-/** Small heart button used on cards. */
+/** Small ticket button used on cards. */
 export function MovieverseIconButton({ item, className = "" }: { item: TitleLite; className?: string }) {
   const [open, setOpen] = useState(false);
+  const [intro, setIntro] = useState(0);
+  const [openAfterIntro, setOpenAfterIntro] = useState(false);
   const { hasVerse } = useStore();
   const marked = hasVerse(item);
   return (
@@ -170,11 +173,13 @@ export function MovieverseIconButton({ item, className = "" }: { item: TitleLite
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          setIntro((n) => n + 1);
           if (item.type === "movie") {
+            // Open here, while the click still counts, then play the art.
             window.open(movieverseAddUrl(item), "_blank", "noopener,noreferrer");
             return;
           }
-          setOpen(true);
+          setOpenAfterIntro(true);
         }}
         title="Add it to Our Movieverse ❤️"
         aria-label={`Add ${item.title} to Our Movieverse`}
@@ -184,8 +189,21 @@ export function MovieverseIconButton({ item, className = "" }: { item: TitleLite
             : "border-white/15 bg-black/55 text-white/85 hover:border-emerald-300/60 hover:text-emerald-200"
         } ${className}`}
       >
-        <IconHeart width={15} height={15} fill={marked ? "currentColor" : "none"} />
+        <IconTicketStar width={15} height={15} />
       </button>
+      {intro > 0 && (
+        <ScreenIntro
+          key={intro}
+          ready
+          label="Movieverse"
+          art="ticket"
+          holdMs={1100}
+          onDone={() => {
+            if (openAfterIntro) setOpen(true);
+            setOpenAfterIntro(false);
+          }}
+        />
+      )}
       <MovieverseModal item={item} open={open} onClose={() => setOpen(false)} />
     </>
   );

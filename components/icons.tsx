@@ -20,6 +20,13 @@ export const IconTicket = (p: P) => (
     <path d="M13 5v14" strokeDasharray="2 3" />
   </svg>
 );
+export const IconTicketStar = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z" />
+    <path d="M15 5v14" strokeDasharray="2 3" />
+    <path d="m9 7.6 1.15 2.32 2.56.37-1.85 1.8.44 2.55L9 13.48l-2.3 1.21.44-2.55-1.85-1.8 2.56-.37L9 7.6Z" />
+  </svg>
+);
 export const IconKey = (p: P) => (
   <svg {...base(p)}>
     <circle cx="8" cy="15.5" r="3.8" />

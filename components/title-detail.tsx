@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
-import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicket } from "./icons";
+import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicketStar } from "./icons";
 import { MovieverseModal, movieverseAddUrl } from "./movieverse";
 import { StudioLogo, StudioWhitenFilter } from "./studio-logo";
 import { TitleCard } from "./title-card";
@@ -251,7 +251,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                       : "border-white/15 bg-white/[0.06] text-white/85 hover:border-accent/45 hover:text-accent"
                   }`}
                 >
-                  <IconTicket width={15} height={15} />
+                  <IconTicketStar width={15} height={15} />
                 </button>
                 <button
                   onClick={share}
