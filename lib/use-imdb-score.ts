@@ -2,21 +2,40 @@
 
 import { useEffect, useState } from "react";
 
-/** key -> IMDb score, or null when the title has none. */
-const cache = new Map<string, number | null>();
+/** key -> IMDb score. A missing score is not kept: it may be a dropped call. */
+const cache = new Map<string, number>();
+/** key -> when a lookup came back empty, so the card can ask again later. */
+const missAt = new Map<string, number>();
 const waiters = new Map<string, Set<(score: number | null) => void>>();
 const queue = new Set<string>();
+/** Keys that already got their one extra chance on this page view. */
+const retried = new Set<string>();
 
 /** Small batches answer sooner: one slow title cannot hold up a whole rail. */
 const BATCH = 12;
 const PARALLEL = 2;
 const DELAY_MS = 16;
+/** Wait a moment before asking again for a score that came back empty. */
+const RETRY_MS = 12_000;
 
 let timer: ReturnType<typeof setTimeout> | null = null;
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+const laterKeys = new Set<string>();
 let running = 0;
 
 function schedule() {
   if (timer === null && running < PARALLEL && queue.size > 0) timer = setTimeout(flush, DELAY_MS);
+}
+
+function queueLater(keys: string[]) {
+  keys.forEach((k) => laterKeys.add(k));
+  if (retryTimer !== null) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    laterKeys.forEach((k) => queue.add(k));
+    laterKeys.clear();
+    schedule();
+  }, RETRY_MS);
 }
 
 async function flush() {
@@ -28,7 +47,7 @@ async function flush() {
   running += 1;
   let ratings: Record<string, number> = {};
   try {
-    const res = await fetch(`/api/imdb?items=${encodeURIComponent(keys.join(","))}`);
+    const res = await fetch(`/api/imdb?v=2&items=${encodeURIComponent(keys.join(","))}`);
     if (res.ok) ratings = ((await res.json()) as { ratings?: Record<string, number> }).ratings ?? {};
   } catch {
     /* unknown scores stay unknown — never invented */
@@ -36,13 +55,30 @@ async function flush() {
     running -= 1;
   }
 
+  const again: string[] = [];
   for (const key of keys) {
-    const score = typeof ratings[key] === "number" ? ratings[key] : null;
-    cache.set(key, score);
-    waiters.get(key)?.forEach((fn) => fn(score));
+    const value = ratings[key];
+    if (typeof value === "number") {
+      cache.set(key, value);
+      missAt.delete(key);
+      waiters.get(key)?.forEach((fn) => fn(value));
+      waiters.delete(key);
+      continue;
+    }
+
+    // Empty can mean "no score" or "call dropped", so try once more before
+    // showing the TMDB fallback as final. The card keeps its waiter meanwhile.
+    missAt.set(key, Date.now());
+    if (!retried.has(key)) {
+      retried.add(key);
+      again.push(key);
+      continue;
+    }
+    waiters.get(key)?.forEach((fn) => fn(null));
     waiters.delete(key);
   }
 
+  if (again.length > 0) queueLater(again);
   schedule();
 }
 
@@ -63,7 +99,13 @@ export function useImdbScore(
     if (!enabled) return;
 
     if (cache.has(key)) {
-      setScore(cache.get(key) ?? null);
+      setScore(cache.get(key));
+      return;
+    }
+
+    const seen = missAt.get(key);
+    if (seen !== undefined) {
+      setScore(null);
       return;
     }
 
@@ -72,7 +114,7 @@ export function useImdbScore(
 
     const wake = () => {
       if (cache.has(key)) {
-        setScore(cache.get(key) ?? null);
+        setScore(cache.get(key));
         return;
       }
       const set = waiters.get(key) ?? new Set<(value: number | null) => void>();

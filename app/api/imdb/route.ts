@@ -10,8 +10,10 @@ const MISS_TTL = 1000 * 60 * 5;
 const cache = new Map<string, { score: number | null; at: number }>();
 /** One lookup per title even when two batches ask for it at the same time. */
 const inFlight = new Map<string, Promise<number | null>>();
-/** Enough at once to keep a poster wall filling in, few enough for OMDb limits. */
-const CONCURRENCY = 8;
+/** OMDb drops calls when many arrive at once, so the pool stays small. */
+const CONCURRENCY = 4;
+/** Titles that came back empty get a second, slower pass. */
+const RETRY_GAP_MS = 200;
 
 async function lookup(type: string, id: number): Promise<number | null> {
   let imdbId: string | null = null;
@@ -26,13 +28,13 @@ async function lookup(type: string, id: number): Promise<number | null> {
   return ratings.imdb.score;
 }
 
-async function scoreOne(raw: string): Promise<{ key: string; score: number | null }> {
+async function scoreOne(raw: string, fresh = false): Promise<{ key: string; score: number | null }> {
   const [type, idText] = raw.split(":");
   const id = Number(idText);
   if (!id || (type !== "movie" && type !== "tv")) return { key: raw, score: null };
 
   const hit = cache.get(raw);
-  if (hit && Date.now() - hit.at < (hit.score === null ? MISS_TTL : TTL)) {
+  if (!fresh && hit && Date.now() - hit.at < (hit.score === null ? MISS_TTL : TTL)) {
     return { key: raw, score: hit.score };
   }
 
@@ -61,6 +63,24 @@ async function scoreAll(items: string[]) {
   };
 
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker));
+
+  // Second pass, slower and narrower, for the titles OMDb dropped the first time.
+  const missed = results.filter((r) => r.score === null).map((r) => r.key);
+  if (missed.length > 0) {
+    let retryCursor = 0;
+    const retryWorker = async () => {
+      while (retryCursor < missed.length) {
+        const raw = missed[retryCursor];
+        retryCursor += 1;
+        await new Promise((resolve) => setTimeout(resolve, RETRY_GAP_MS));
+        const again = await scoreOne(raw, true).catch(() => ({ key: raw, score: null }));
+        const at = results.findIndex((r) => r.key === raw);
+        if (at >= 0) results[at] = again;
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(2, missed.length) }, retryWorker));
+  }
+
   return results;
 }
 
@@ -78,10 +98,19 @@ export async function GET(request: Request) {
   ].slice(0, 24);
 
   const ratings: Record<string, number> = {};
-  for (const r of await scoreAll(items)) if (r.score !== null) ratings[r.key] = r.score;
+  let missing = 0;
+  for (const r of await scoreAll(items)) {
+    if (r.score !== null) ratings[r.key] = r.score;
+    else missing += 1;
+  }
+
+  // A partial answer is kept nowhere, so a dropped call cannot linger in a
+  // browser or edge cache and hide a score that exists.
+  const cacheControl =
+    missing === 0 ? "public, max-age=3600, stale-while-revalidate=86400" : "no-store";
 
   return NextResponse.json(
-    { ratings, configured: true },
-    { headers: { "cache-control": "public, max-age=3600, stale-while-revalidate=86400" } },
+    { ratings, configured: true, missing },
+    { headers: { "cache-control": cacheControl } },
   );
 }
