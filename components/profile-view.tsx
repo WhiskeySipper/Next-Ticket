@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BRAND } from "@/lib/brand";
-import { IconCheck, IconExternal, IconEye, IconHeart, IconTicket } from "./icons";
+import { IconCheck, IconExternal, IconEye, IconHeart, IconTicket, IconTicketStar } from "./icons";
 import { PageHeader } from "./ui";
 import { Poster } from "./poster";
 import { useStore } from "./store";
@@ -64,9 +64,10 @@ export function ProfileView() {
         </div>
       </div>
 
-      <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "In Our Movieverse", value: ready ? state.verse.length : "–", icon: IconHeart },
+          { label: "Liked titles", value: ready ? state.likes.length : "–", icon: IconHeart },
+          { label: "In Our Movieverse", value: ready ? state.verse.length : "–", icon: IconTicketStar },
           { label: "Recently viewed", value: ready ? state.recent.length : "–", icon: IconEye },
           { label: "Recent searches", value: ready ? state.searches.length : "–", icon: IconTicket },
         ].map((s) => (
@@ -76,6 +77,57 @@ export function ProfileView() {
             <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-white/35">{s.label}</p>
           </div>
         ))}
+      </div>
+
+      {/* The Discover rail links here, so the hearts have a home of their own. */}
+      <div id="likes" className="mt-4 scroll-mt-24 rounded-2xl border border-white/[0.07] bg-[#121110] p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Liked titles</h2>
+          <span className="text-[10px] text-white/25">
+            {state.likes.length} heart{state.likes.length === 1 ? "" : "s"} · {who === "Guest" ? "guest" : who}
+          </span>
+        </div>
+
+        {state.likes.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-white/10 p-5 text-center text-[12px] text-white/35">
+            No hearts yet — open any title and tap the heart. Your likes build the Recommended rail in Discover.
+          </p>
+        ) : (
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-6">
+            {state.likes.map((l) => (
+              <Link key={l.key} href={`/title/${l.type}/${l.id}`} className="group block">
+                <div className="poster-tile relative aspect-[2/3] overflow-hidden rounded-lg border border-white/10">
+                  <Poster
+                    className="poster-art"
+                    item={{
+                      id: l.id,
+                      type: l.type,
+                      title: l.title,
+                      year: l.year,
+                      poster: l.poster,
+                      backdrop: null,
+                      overview: "",
+                      vote: l.vote,
+                      votes: 0,
+                      genres: l.genres,
+                      popularity: 0,
+                    }}
+                    compact
+                    sizes="(max-width: 640px) 30vw, 200px"
+                  />
+                  <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-rose-500/85 text-white">
+                    <IconHeart width={10} height={10} fill="currentColor" />
+                  </span>
+                </div>
+                <p className="mt-1.5 truncate text-[11px] text-white/60 transition group-hover:text-white">{l.title}</p>
+                <p className="truncate text-[10px] text-white/30">
+                  {l.year ?? "—"}
+                  {l.genres[0] ? ` · ${l.genres[0]}` : ""}
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">

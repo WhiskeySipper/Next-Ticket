@@ -31,6 +31,19 @@ export type SavedTitle = {
 };
 
 export type CustomList = { id: string; name: string; createdAt: number };
+
+/** A heart. Kept per identity, so the room knows who liked which film. */
+export type LikedTitle = {
+  key: string;
+  id: number;
+  type: MediaType;
+  title: string;
+  year: string | null;
+  poster: string | null;
+  genres: string[];
+  vote: number | null;
+  likedAt: number;
+};
 export type RecentEntry = { key: string; id: number; type: MediaType; title: string; poster: string | null; year: string | null };
 
 type State = {
@@ -39,9 +52,10 @@ type State = {
   lists: CustomList[];
   recent: RecentEntry[];
   searches: string[];
+  likes: LikedTitle[];
 };
 
-const EMPTY: State = { items: [], verse: [], lists: [], recent: [], searches: [] };
+const EMPTY: State = { items: [], verse: [], lists: [], recent: [], searches: [], likes: [] };
 const LEGACY_KEY = "next-ticket.v1";
 
 /** Each identity gets its own shelf: Whiskeyy, Matildaa and Guest never share data. */
@@ -65,11 +79,27 @@ function toSaved(t: TitleLite, listIds: string[] = []): SavedTitle {
   };
 }
 
+function toLiked(t: TitleLite): LikedTitle {
+  return {
+    key: keyOf(t),
+    id: t.id,
+    type: t.type,
+    title: t.title,
+    year: t.year,
+    poster: t.poster,
+    genres: t.genres ?? [],
+    vote: t.vote ?? null,
+    likedAt: Date.now(),
+  };
+}
+
 type Ctx = {
   ready: boolean;
   state: State;
   hasWatch: (t: { id: number; type: MediaType }) => boolean;
   hasVerse: (t: { id: number; type: MediaType }) => boolean;
+  hasLike: (t: { id: number; type: MediaType }) => boolean;
+  toggleLike: (t: TitleLite) => boolean;
   toggleWatch: (t: TitleLite, listId?: string) => void;
   addWatch: (t: TitleLite, listId?: string) => void;
   removeWatch: (key: string) => void;
@@ -108,6 +138,7 @@ function usePersistentState(who: string) {
           lists: parsed.lists ?? [],
           recent: parsed.recent ?? [],
           searches: parsed.searches ?? [],
+          likes: parsed.likes ?? [],
         });
       }
     } catch {
@@ -139,6 +170,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const hasVerse = useCallback(
     (t: { id: number; type: MediaType }) => state.verse.some((i) => i.key === keyOf(t)),
     [state.verse],
+  );
+  const hasLike = useCallback(
+    (t: { id: number; type: MediaType }) => state.likes.some((i) => i.key === keyOf(t)),
+    [state.likes],
+  );
+
+  /** Returns the new state, so the caller can word its toast to match. */
+  const toggleLike = useCallback(
+    (t: TitleLite) => {
+      const liked = state.likes.some((i) => i.key === keyOf(t));
+      setState((s) =>
+        liked
+          ? { ...s, likes: s.likes.filter((i) => i.key !== keyOf(t)) }
+          : { ...s, likes: [toLiked(t), ...s.likes.filter((i) => i.key !== keyOf(t))] },
+      );
+      return !liked;
+    },
+    [state.likes, setState],
   );
 
   const addWatch = useCallback((t: TitleLite) => {
@@ -248,6 +297,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       hasWatch,
       hasVerse,
+      hasLike,
+      toggleLike,
       toggleWatch,
       addWatch,
       removeWatch,
@@ -264,7 +315,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reset,
       missingIds,
     }),
-    [ready, state, hasWatch, hasVerse, toggleWatch, addWatch, removeWatch, addVerse, removeVerse, setWatched, setMyRating, setLists, createList, renameList, deleteList, recordView, pushSearch, reset, missingIds],
+    [ready, state, hasWatch, hasVerse, hasLike, toggleLike, toggleWatch, addWatch, removeWatch, addVerse, removeVerse, setWatched, setMyRating, setLists, createList, renameList, deleteList, recordView, pushSearch, reset, missingIds],
   );
 
   return (

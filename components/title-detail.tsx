@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
-import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicketStar } from "./icons";
+import { IconChevronLeft, IconExternal, IconHeart, IconPlay, IconTicketStar } from "./icons";
 import { MovieverseModal, movieverseAddUrl } from "./movieverse";
 import { StudioLogo, StudioWhitenFilter } from "./studio-logo";
 import { TitleCard } from "./title-card";
@@ -47,7 +47,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export function TitleDetailView({ detail }: { detail: TitleDetail }) {
-  const { recordView, hasVerse } = useStore();
+  const { recordView, hasVerse, hasLike, toggleLike } = useStore();
   const { identity } = useIdentity();
   const toast = useToast();
   const [trailerOpen, setTrailerOpen] = useState(false);
@@ -120,6 +120,8 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
     : detail.year ?? "Not available";
   const productionCompanies = detail.productionCompanies ?? [];
   const inVerse = hasVerse(detail);
+  const liked = hasLike(detail);
+  const who = identity?.who ?? "Guest";
   // Guests have no streaming site of their own, so the button stays hidden.
   const watchSite = identity && !identity.guest ? WATCH_SITES[identity.who] : undefined;
   const watchUrl = watchSite
@@ -128,18 +130,17 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
       : watchSite.url
     : "";
 
-  const share = async () => {
-    const url = typeof window !== "undefined" ? window.location.href : "";
-    try {
-      if (navigator.share) {
-        await navigator.share({ title: detail.title, text: `NEXT TICKET · ${detail.title}`, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast.push("Link copied", detail.title, "success");
-      }
-    } catch {
-      /* dismissed */
-    }
+  // The heart studies taste: every like is stored for the profile that tapped it,
+  // and the lobby builds that profile's Recommended rail from those likes.
+  const like = () => {
+    const nowLiked = toggleLike(detail);
+    toast.push(
+      nowLiked ? "Liked" : "Like removed",
+      nowLiked
+        ? `${detail.title} · saved to ${who === "Guest" ? "your" : `${who}'s`} taste`
+        : `${detail.title} · no longer in ${who === "Guest" ? "your" : `${who}'s`} taste`,
+      nowLiked ? "success" : "default",
+    );
   };
 
   const castLine = detail.cast.slice(0, 3).map((c) => c.name).join(", ");
@@ -285,11 +286,17 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   <IconTicketStar width={15} height={15} />
                 </button>
                 <button
-                  onClick={share}
-                  aria-label="Share"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-white/85 transition hover:border-accent/45 hover:text-accent"
+                  onClick={like}
+                  aria-pressed={liked}
+                  aria-label={liked ? `Remove ${detail.title} from likes` : `Like ${detail.title}`}
+                  title={liked ? "Remove from your likes" : "Like this"}
+                  className={`grid h-9 w-9 place-items-center rounded-full border transition ${
+                    liked
+                      ? "border-rose-400/60 bg-rose-500/20 text-rose-300"
+                      : "border-white/15 bg-white/[0.06] text-white/85 hover:border-accent/45 hover:text-accent"
+                  }`}
                 >
-                  <IconShare width={13} height={13} />
+                  <IconHeart width={15} height={15} fill={liked ? "currentColor" : "none"} />
                 </button>
               </div>
 

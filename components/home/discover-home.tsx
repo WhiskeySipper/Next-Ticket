@@ -11,6 +11,7 @@ import { Scroller } from "@/components/row";
 import { Skeleton } from "@/components/ui";
 import { INTRO_ART_KEY, PageIntro } from "@/components/screen-intro";
 import { useStore } from "@/components/store";
+import { useIdentity } from "@/components/identity";
 
 export type RowsPayload = {
   configured: boolean;
@@ -93,6 +94,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
             )}
 
             <div className="mt-4 space-y-5 pb-8 sm:mt-7 sm:space-y-8 sm:pb-12">
+              <RecommendedRail />
               {[...featured].map((section) => (
                 <HomeRail key={section.id} section={section} />
               ))}
@@ -262,6 +264,117 @@ function RailCard({ item }: { item: TitleLite }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+/** Built rails are kept per profile for a day, so a repeat visit skips the work. */
+const RECO_CACHE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Hearts drive this rail. The three newest likes from the current profile seed
+ * the same engine as Movies Like; a title two seeds agree on climbs the rail.
+ * The result is cached for that profile, keyed by those seeds.
+ */
+function RecommendedRail() {
+  const { state, ready } = useStore();
+  const { identity, ready: identityReady } = useIdentity();
+  const [items, setItems] = useState<TitleLite[]>([]);
+  const likes = state.likes;
+  const who = identity?.who ?? "Guest";
+  // Only the newest three likes seed the rail, and the joined keys keep the
+  // effect from running again on every render.
+  const seedKeys = likes
+    .slice(0, 3)
+    .map((l) => `${l.type}-${l.id}`)
+    .join(",");
+
+  useEffect(() => {
+    // The profile has to be known before its cache can be read or written.
+    if (!identityReady) return;
+    if (!ready || !seedKeys) {
+      setItems([]);
+      return;
+    }
+
+    const cacheKey = `next-ticket.reco.v1.${who.toLowerCase()}`;
+    try {
+      const raw = window.localStorage.getItem(cacheKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as { seeds?: string; items?: TitleLite[]; at?: number };
+        const fresh = typeof saved.at === "number" && Date.now() - saved.at < RECO_CACHE_MS;
+        if (fresh && saved.seeds === seedKeys && saved.items?.length) {
+          setItems(saved.items);
+          return;
+        }
+      }
+    } catch {
+      /* storage blocked — build the rail as usual */
+    }
+
+    const seeds = seedKeys.split(",");
+    const seen = new Set(seeds);
+    let alive = true;
+
+    Promise.all(
+      seeds.map((key) => {
+        const [type, id] = key.split("-");
+        return fetch(`/api/similar?type=${type}&id=${id}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }),
+    )
+      .then((parts: ({ items?: TitleLite[] } | null)[]) => {
+        if (!alive) return;
+        const hits = new Map<string, { item: TitleLite; n: number }>();
+        for (const part of parts) {
+          for (const item of part?.items ?? []) {
+            const key = `${item.type}-${item.id}`;
+            if (seen.has(key)) continue;
+            const hit = hits.get(key);
+            if (hit) hit.n += 1;
+            else hits.set(key, { item, n: 1 });
+          }
+        }
+        const ranked = [...hits.values()]
+          .sort((a, b) => b.n - a.n || (b.item.vote ?? 0) - (a.item.vote ?? 0))
+          .slice(0, 14)
+          .map((hit) => hit.item);
+        setItems(ranked);
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify({ seeds: seedKeys, items: ranked, at: Date.now() }));
+        } catch {
+          /* quota or blocked storage — the rail still shows for this visit */
+        }
+      })
+      .catch(() => alive && setItems([]));
+
+    return () => {
+      alive = false;
+    };
+  }, [ready, identityReady, who, seedKeys]);
+
+  if (!identityReady || !ready || likes.length === 0 || items.length === 0) return null;
+
+  const name = !identity || identity.guest ? "you" : identity.who;
+
+  return (
+    <section>
+      <RailHeading
+        title={name === "you" ? "Recommended for you" : `Recommended for ${name}`}
+        blurb={
+          name === "you"
+            ? "Matched to the titles you liked."
+            : `Matched to what ${name} liked — hearts build this rail.`
+        }
+        href="/profile#likes"
+        linkLabel="Your likes"
+      />
+      <Scroller className="home-scroller mt-2 gap-2 sm:mt-3 sm:gap-3">
+        {items.map((item) => (
+          <RailCard key={`recommended-${item.type}-${item.id}`} item={item} />
+        ))}
+      </Scroller>
+    </section>
   );
 }
 
