@@ -13,7 +13,7 @@ const retried = new Set<string>();
 
 /** Small batches answer sooner: one slow title cannot hold up a whole rail. */
 const BATCH = 12;
-const PARALLEL = 1;
+const PARALLEL = 2;
 const DELAY_MS = 16;
 /** Wait a moment before asking again for a score that came back empty. */
 const RETRY_MS = 12_000;

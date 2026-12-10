@@ -13,7 +13,7 @@ const inFlight = new Map<string, Promise<number | null>>();
 /** OMDb drops calls when many arrive at once, so the pool stays small. */
 const CONCURRENCY = 4;
 /** A page load asks for several batches at once, so the OMDb cap is shared. */
-const OMDB_PARALLEL = 3;
+const OMDB_PARALLEL = 6;
 let omdbActive = 0;
 const omdbWaiting: Array<() => void> = [];
 
