@@ -9,7 +9,7 @@ import { Poster } from "@/components/poster";
 import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
 import { Skeleton } from "@/components/ui";
-import { PageIntro } from "@/components/screen-intro";
+import { INTRO_ART_KEY, PageIntro } from "@/components/screen-intro";
 import { useStore } from "@/components/store";
 
 export type RowsPayload = {
@@ -43,6 +43,19 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
     };
   }, [initial]);
 
+  // A plain visit opens with the ticket; the Discover tab opens with the
+  // magnifier, which the nav flags as it is tapped.
+  const [introArt] = useState<"ticket" | "discover">(() => {
+    if (typeof window === "undefined") return "ticket";
+    try {
+      const wanted = window.sessionStorage.getItem(INTRO_ART_KEY);
+      window.sessionStorage.removeItem(INTRO_ART_KEY);
+      return wanted === "discover" ? "discover" : "ticket";
+    } catch {
+      return "ticket";
+    }
+  });
+
   const sections = data?.sections ?? [];
   const featured = FEATURED.map((id) => sections.find((s) => s.id === id)).filter(
     (s): s is Section => Boolean(s),
@@ -50,7 +63,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
   return (
     <div className="bg-[#120d09] pb-8">
-      <PageIntro label="Discover" art="discover" />
+      <PageIntro label={introArt === "discover" ? "Discover" : "Next Ticket"} art={introArt} />
 
       <HomeHero />
 

@@ -12,6 +12,12 @@ const OUT_MS = 520;
 
 const INK = "#191410";
 
+/**
+ * Set just before the Discover tab is opened, so the lobby can show the
+ * magnifier there and the ticket on a plain visit. Cleared as it is read.
+ */
+export const INTRO_ART_KEY = "next-ticket.intro-art.v1";
+
 type Art = "clapper" | "camera" | "globe" | "platforms" | "discover" | "anime" | "ticket";
 
 /**

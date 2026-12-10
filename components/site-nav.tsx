@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { DISCOVER_NAV, PERSONAL_NAV, PRIMARY_NAV, WORLD_MOVIES_NAV } from "@/lib/brand";
 import type { NavItem } from "@/lib/brand";
 import { IconClose, IconMenu, IconSearch } from "./icons";
+import { INTRO_ART_KEY } from "./screen-intro";
 import { SearchDialog } from "./search-dialog";
 import { TicketMark } from "./ticket-mark";
 import { useIdentity } from "./identity";
@@ -30,10 +31,21 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function NavLink({ item, active, compact = false }: { item: NavItem; active: boolean; compact?: boolean }) {
+function NavLink({
+  item,
+  active,
+  compact = false,
+  onClick,
+}: {
+  item: NavItem;
+  active: boolean;
+  compact?: boolean;
+  onClick?: () => void;
+}) {
   return (
     <Link
       href={item.href}
+      onClick={onClick}
       className={`relative ${compact ? "px-2.5 py-1.5 text-[11.5px]" : "px-3 py-2 text-[12.5px]"} font-medium transition ${
         active ? "text-accent" : "text-white/65 hover:text-white"
       }`}
@@ -85,6 +97,16 @@ export function SiteNav() {
     };
   }, [menu]);
 
+  // The lobby is both home and the Discover tab. Only a tap on Discover shows
+  // the magnifier there; a plain visit shows the ticket.
+  const openDiscover = () => {
+    try {
+      window.sessionStorage.setItem(INTRO_ART_KEY, "discover");
+    } catch {
+      /* storage blocked — the lobby shows its ticket */
+    }
+  };
+
   const isActive = (href: string) =>
     href === "/"
       ? pathname === "/"
@@ -130,7 +152,13 @@ export function SiteNav() {
 
           <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center lg:flex">
             {PRIMARY_NAV.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} compact={home} />
+              <NavLink
+                key={item.href}
+                item={item}
+                active={isActive(item.href)}
+                compact={home}
+                onClick={item.href === "/" ? openDiscover : undefined}
+              />
             ))}
             <span className="mx-1.5 h-3.5 w-px bg-white/10" aria-hidden />
             <NavLink item={WORLD_MOVIES_NAV} active={isActive(WORLD_MOVIES_NAV.href)} compact={home} />
@@ -192,6 +220,7 @@ export function SiteNav() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={item.href === "/" ? openDiscover : undefined}
                       className={`flex items-center justify-between rounded-xl px-3 py-3 text-[15px] ${
                         isActive(item.href) ? "bg-white/[0.05] text-accent" : "text-white/85"
                       }`}
