@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { TitleDetail, TitleLite } from "@/lib/types";
 import { IconChevronLeft, IconExternal, IconPlay, IconShare, IconTicket } from "./icons";
-import { MovieverseModal } from "./movieverse";
+import { MovieverseModal, movieverseAddUrl } from "./movieverse";
 import { StudioLogo, StudioWhitenFilter } from "./studio-logo";
 import { TitleCard } from "./title-card";
 import { Scroller } from "./row";
@@ -236,7 +236,13 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
                   Play
                 </button>
                 <button
-                  onClick={() => setVerseOpen(true)}
+                  onClick={() => {
+                    if (detail.type === "movie") {
+                      window.open(movieverseAddUrl(detail), "_blank", "noopener,noreferrer");
+                      return;
+                    }
+                    setVerseOpen(true);
+                  }}
                   aria-label={`Add ${detail.title} to Our Movieverse`}
                   title="Add it to Our Movieverse"
                   className={`grid h-9 w-9 place-items-center rounded-full border transition ${

@@ -11,7 +11,16 @@ type VerseSubject = Pick<TitleLite, "id" | "type" | "title" | "year" | "overview
   rating?: number | null;
 };
 
-/** The exact text handed to OUR MOVIEVERSE. Copy-only: the add page is passcode-gated. */
+/** Prefilled add link. Movieverse handles the passcode and saves the title. */
+export function movieverseAddUrl(item: Pick<VerseSubject, "title" | "year" | "imdbId">): string {
+  const url = new URL(BRAND.movieverseUrl);
+  url.searchParams.set("title", item.title);
+  if (item.year) url.searchParams.set("year", String(item.year));
+  if (item.imdbId) url.searchParams.set("imdbId", item.imdbId);
+  return url.href;
+}
+
+/** The exact text handed to OUR MOVIEVERSE. Copy-only fallback for TV. */
 export function movieverseClipboard(item: VerseSubject): string {
   return [
     `Title: ${item.title}`,
@@ -92,9 +101,7 @@ export function MovieverseModal({
 
         <div className="px-6 pb-6 pt-4">
           <p className="text-sm leading-relaxed text-muted">
-            OUR MOVIEVERSE is a private shared collection, and its add page sits behind a passcode. I checked it and it
-            exposes no documented prefilled-field or API entry point — so there is no honest way to import a title
-            automatically. Instead: copy the details below, open Movieverse, and paste them in. Two clicks, no typing.
+            Copy these TV details for reference when you open Movieverse.
           </p>
 
           <div className="mt-4 flex gap-3 rounded-2xl border border-white/10 bg-[#0f0e0d] p-3">
@@ -163,6 +170,10 @@ export function MovieverseIconButton({ item, className = "" }: { item: TitleLite
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          if (item.type === "movie") {
+            window.open(movieverseAddUrl(item), "_blank", "noopener,noreferrer");
+            return;
+          }
           setOpen(true);
         }}
         title="Add it to Our Movieverse ❤️"
@@ -190,7 +201,13 @@ export function MovieverseCTA({ item, full = false }: { item: VerseSubject; full
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (item.type === "movie") {
+            window.open(movieverseAddUrl(item), "_blank", "noopener,noreferrer");
+            return;
+          }
+          setOpen(true);
+        }}
         className={`group inline-flex items-center justify-center gap-2.5 bg-accent text-[#171006] shadow-[0_14px_40px_-18px_rgba(217,165,102,0.95)] transition hover:bg-accent-2 ${
           full
             ? "w-full rounded-lg px-5 py-3.5 text-[12px] font-bold uppercase tracking-[0.1em]"
