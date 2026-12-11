@@ -68,7 +68,7 @@ export function DiscoverHome({ initial }: { initial: RowsPayload | null }) {
 
       <HomeHero />
 
-      <div className="mx-auto max-w-[1400px] px-2 sm:px-5 lg:px-6">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-5 lg:px-6">
         {error && (
           <div className="mt-8 rounded-2xl border border-red-500/25 bg-red-500/[0.06] p-5 text-sm text-red-200/90">
             {error}
@@ -133,7 +133,7 @@ function HomeHero() {
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,8,6,0.92)_0%,rgba(17,11,7,0.74)_30%,rgba(17,11,7,0.16)_78%)]" />
       <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-2 pb-2 pt-1 sm:px-6 sm:pb-7 sm:pt-20 lg:pb-9">
+      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:pb-7 sm:pt-20 lg:pb-9">
         <p className="flex items-center gap-1.5 text-[7px] font-semibold uppercase tracking-[0.2em] text-accent-2 sm:text-[9px] sm:tracking-[0.25em]">
           <IconTicket width={10} height={10} /> Next Ticket · Admit two
         </p>

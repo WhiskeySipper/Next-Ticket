@@ -42,7 +42,7 @@ export function MobileTabBar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.08em] ${
+                className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap leading-none ${
                   active ? "text-accent" : "text-white/45"
                 }`}
               >
