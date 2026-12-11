@@ -6,6 +6,7 @@ import { IdentityProvider } from "@/components/identity";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { RoomGate } from "@/components/room-gate";
 import { SiteNav } from "@/components/site-nav";
+import { ChristmasDecor } from "@/components/christmas-decor";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -63,9 +64,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IdentityProvider>
           <RoomGate>
             <SiteNav />
-            <main className="min-h-[70vh]">{children}</main>
+            <main className="relative z-[1] min-h-[70vh]">{children}</main>
             <MobileTabBar />
           </RoomGate>
+          <ChristmasDecor />
         </IdentityProvider>
       </body>
     </html>

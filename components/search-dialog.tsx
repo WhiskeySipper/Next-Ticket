@@ -67,7 +67,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <div className="fixed inset-0 z-[140] flex items-start justify-center bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Search">
       <button className="absolute inset-0 cursor-default" aria-label="Close search" onClick={onClose} />
-      <div className="anim-fade-up relative z-10 mt-0 w-full max-w-2xl overflow-hidden border border-white/10 bg-[#121110] shadow-[0_50px_120px_-30px_rgba(0,0,0,1)] sm:mt-[8vh] sm:rounded-3xl">
+      <div className="anim-fade-up christmas-search relative z-10 mt-0 w-full max-w-2xl overflow-hidden border border-white/10 bg-[#121110] shadow-[0_50px_120px_-30px_rgba(0,0,0,1)] sm:mt-[8vh] sm:rounded-3xl">
         <form
           onSubmit={(e) => {
             e.preventDefault();

@@ -19,7 +19,7 @@ export function Scroller({ children, className = "" }: { children: ReactNode; cl
     <div className="group/scroller relative">
       <div
         ref={ref}
-        className={`no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-4 pb-4 pt-5 sm:mx-0 sm:px-0 ${className}`}
+        className={`no-scrollbar christmas-rail -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth px-4 pb-4 pt-5 sm:mx-0 sm:px-0 ${className}`}
       >
         {children}
       </div>

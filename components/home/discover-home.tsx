@@ -149,7 +149,7 @@ function HomeHero() {
 
         <form
           onSubmit={submitSearch}
-          className="mt-2 flex max-w-md items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 backdrop-blur transition hover:border-accent/50 sm:mt-3 sm:px-4 sm:py-2"
+          className="christmas-search relative mt-2 flex max-w-md items-center gap-2 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 backdrop-blur transition hover:border-accent/50 sm:mt-3 sm:px-4 sm:py-2"
         >
           <IconSearch width={14} height={14} className="text-white/55" />
           <input
