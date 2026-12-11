@@ -90,6 +90,16 @@ body::before {
   [role="button"] {
     touch-action: manipulation;
   }
+  /* Let the phone scroll at its own refresh rate; smooth-scroll animations
+     and backdrop blur both force extra paint work on mobile. */
+  html {
+    scroll-behavior: auto;
+  }
+  header,
+  nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
   /* iOS Safari zooms any field under 16px, so phone fields stay at 16px. */
   input,
   select,
