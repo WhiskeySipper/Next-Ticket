@@ -1,20 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BRAND } from "@/lib/brand";
 import { IconCheck, IconExternal, IconEye, IconHeart, IconTicket, IconTicketStar } from "./icons";
 import { PageHeader } from "./ui";
 import { Poster } from "./poster";
 import { useStore } from "./store";
+import { useToast } from "./store";
 import { useIdentity } from "./identity";
 
 export function ProfileView() {
-  const { state, ready, reset } = useStore();
+  const { state, ready, reset, restore } = useStore();
   const { identity, leave } = useIdentity();
+  const { push } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const who = identity?.who ?? "Guest";
   const initial = who === "Guest" ? "G" : who.charAt(0);
   const [status, setStatus] = useState<{ configured: boolean; ratingsLive: boolean } | null>(null);
+
+  const makePayload = () => ({ version: 1, who, state, exportedAt: new Date().toISOString() });
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify(makePayload(), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `next-ticket-backup-${who.toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    push("Backup downloaded", "Keep the file safe. Import it on any device.", "success");
+  };
+
+  const importBackup = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const next = parsed && typeof parsed === "object" ? parsed.state ?? parsed : null;
+        if (!next || typeof next !== "object") throw new Error("bad");
+        if (!window.confirm("Replace your current shelf with this backup?")) return;
+        restore(next);
+        push("Backup restored", "Your shelf is updated on this device.", "success");
+      } catch {
+        push("Could not read backup", "The file is not a valid NEXT TICKET backup.", "error");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const copyBackup = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(makePayload()));
+      push("Backup copied", "Paste it on your other device.", "success");
+    } catch {
+      push("Could not copy", "Try downloading the backup file instead.", "error");
+    }
+  };
+
+  const pasteBackup = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const parsed = JSON.parse(text);
+      const next = parsed && typeof parsed === "object" ? parsed.state ?? parsed : null;
+      if (!next || typeof next !== "object") throw new Error("bad");
+      if (!window.confirm("Replace your current shelf with the pasted backup?")) return;
+      restore(next);
+      push("Backup restored", "Your shelf is updated on this device.", "success");
+    } catch {
+      push("Could not read clipboard", "Copy a valid backup first.", "error");
+    }
+  };
 
   useEffect(() => {
     fetch("/api/rows")
@@ -245,6 +303,57 @@ export function ProfileView() {
             >
               <IconExternal width={12} height={12} /> Open add page
             </a>
+          </div>
+
+          <div className="rounded-2xl border border-white/[0.07] bg-[#121110] p-5">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Backup &amp; sync</h2>
+            <p className="mt-2 text-[11px] leading-relaxed text-white/35">
+              Export your shelf to a file or the clipboard, then import it on another device. Nothing is uploaded.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={exportBackup}
+                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-white/75 transition hover:border-accent/40 hover:text-accent"
+              >
+                Download backup
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-white/75 transition hover:border-accent/40 hover:text-accent"
+              >
+                Import from file
+              </button>
+              <button
+                type="button"
+                onClick={copyBackup}
+                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-white/75 transition hover:border-accent/40 hover:text-accent"
+              >
+                Copy to clipboard
+              </button>
+              <button
+                type="button"
+                onClick={pasteBackup}
+                className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-white/75 transition hover:border-accent/40 hover:text-accent"
+              >
+                Paste from clipboard
+              </button>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importBackup(f);
+                e.target.value = "";
+              }}
+            />
+            <p className="mt-3 text-[11px] leading-relaxed text-white/30">
+              Tip: store the file in iCloud or Drive to sync across devices.
+            </p>
           </div>
 
           <div className="rounded-2xl border border-white/[0.07] bg-[#121110] p-5">

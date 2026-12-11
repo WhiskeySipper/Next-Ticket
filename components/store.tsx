@@ -114,6 +114,7 @@ type Ctx = {
   recordView: (t: TitleLite) => void;
   pushSearch: (q: string) => void;
   reset: () => void;
+  restore: (next: Partial<State>) => void;
   missingIds: number[];
 };
 
@@ -286,6 +287,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => setState(EMPTY), [setState]);
 
+  const restore = useCallback((next: Partial<State>) => {
+    setState({
+      items: next.items ?? [],
+      verse: next.verse ?? [],
+      lists: next.lists ?? [],
+      recent: next.recent ?? [],
+      searches: next.searches ?? [],
+      likes: next.likes ?? [],
+    });
+  }, [setState]);
+
   const missingIds = useMemo(
     () => Array.from(new Set([...state.items.map((i) => i.id), ...state.verse.map((i) => i.id)])),
     [state.items, state.verse],
@@ -313,9 +325,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       recordView,
       pushSearch,
       reset,
+      restore,
       missingIds,
     }),
-    [ready, state, hasWatch, hasVerse, hasLike, toggleLike, toggleWatch, addWatch, removeWatch, addVerse, removeVerse, setWatched, setMyRating, setLists, createList, renameList, deleteList, recordView, pushSearch, reset, missingIds],
+    [ready, state, hasWatch, hasVerse, hasLike, toggleLike, toggleWatch, addWatch, removeWatch, addVerse, removeVerse, setWatched, setMyRating, setLists, createList, renameList, deleteList, recordView, pushSearch, reset, restore, missingIds],
   );
 
   return (
