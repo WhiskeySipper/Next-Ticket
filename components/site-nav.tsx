@@ -146,7 +146,7 @@ export function SiteNav() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-[100] transition-all duration-300 ${header.bar}`}>
+      <header className={`fixed inset-x-0 top-0 z-[100] pt-[env(safe-area-inset-top)] transition-all duration-300 ${header.bar}`}>
         <div className={`relative mx-auto flex ${header.height} max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6`}>
           <BrandMark compact />
 
@@ -195,7 +195,7 @@ export function SiteNav() {
 
       {menu && (
         <div className="fixed inset-0 z-[130] bg-[#0d0b09] lg:hidden">
-          <div className={`flex ${header.menuHeight} items-center justify-between px-4`}>
+          <div className={`flex ${header.menuHeight} items-center justify-between px-4 pt-[env(safe-area-inset-top)]`}>
             <BrandMark compact />
             <button
               onClick={() => setMenu(false)}
@@ -245,7 +245,7 @@ export function SiteNav() {
       )}
 
       <SearchDialog open={search} onClose={() => setSearch(false)} />
-      <div className={header.spacer} />
+      <div className={`${header.spacer} pt-[env(safe-area-inset-top)]`} />
     </>
   );
 }

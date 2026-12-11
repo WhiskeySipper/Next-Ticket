@@ -27,6 +27,15 @@ export const metadata: Metadata = {
   description:
     "A cinematic movie and TV discovery lobby. Find your next obsession, explore hidden gems, map connections between films, and let NEXT TICKET pick tonight's watch.",
   applicationName: "NEXT TICKET",
+  appleWebApp: {
+    capable: true,
+    title: "NEXT TICKET",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: "/apple-touch-icon.png",
+  },
   keywords: ["movies", "tv shows", "anime", "movie discovery", "watchlist", "film recommendations"],
   openGraph: {
     title: "NEXT TICKET — Your next story starts here",
