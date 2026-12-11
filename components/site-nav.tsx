@@ -146,7 +146,7 @@ export function SiteNav() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-[100] pt-[env(safe-area-inset-top)] transition-all duration-300 ${header.bar}`}>
+      <header className={`fixed inset-x-0 top-0 z-[100] pt-[env(safe-area-inset-top)] ${header.bar}`}>
         <div className={`relative mx-auto flex ${header.height} max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6`}>
           <BrandMark compact />
 

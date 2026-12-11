@@ -13,6 +13,8 @@ const TABS = [
   { href: "/platforms", label: "Platforms", Icon: IconMap },
 ];
 
+const BAR_HEIGHT = "calc(56px + env(safe-area-inset-bottom))";
+
 export function MobileTabBar() {
   const pathname = usePathname();
 
@@ -21,12 +23,13 @@ export function MobileTabBar() {
 
   return (
     <>
-      <div aria-hidden className="h-[calc(56px+env(safe-area-inset-bottom))] lg:hidden" />
+      <div aria-hidden className="lg:hidden" style={{ height: BAR_HEIGHT }} />
       <nav
         aria-label="App tabs"
-        className="fixed inset-x-0 bottom-0 z-[110] border-t border-white/[0.07] bg-[#0d0b09]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-[110] border-t border-white/10 bg-[#0d0b09] lg:hidden"
+        style={{ height: BAR_HEIGHT, transform: "translateZ(0)", contain: "layout paint" }}
       >
-        <div className="mx-auto flex max-w-[560px] items-stretch">
+        <div className="mx-auto flex h-14 max-w-[560px] items-stretch">
           {TABS.map(({ href, label, Icon }) => {
             const active =
               href === "/"
@@ -39,7 +42,7 @@ export function MobileTabBar() {
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.08em] transition ${
+                className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.08em] ${
                   active ? "text-accent" : "text-white/45"
                 }`}
               >
