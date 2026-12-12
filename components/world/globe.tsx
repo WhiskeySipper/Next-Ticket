@@ -227,9 +227,12 @@ function GlobeScene({ selected, hovered, onHover, onSelect, anchor }: SceneProps
     target.current = { ry: shortest, rx: (aim.lat * Math.PI) / 180, zoom: 2.26 };
   }, [aim]);
 
-  useFrame((_, delta) => {
+  useFrame((_, raw) => {
     const g = group.current;
     if (!g) return;
+    // A tab left in the background hands back one huge delta on return;
+    // clamped, the globe eases on instead of jumping.
+    const delta = Math.min(raw, 0.05);
 
     if (Number.isNaN(target.current.ry)) return;
 

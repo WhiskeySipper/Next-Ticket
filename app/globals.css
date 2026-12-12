@@ -27,6 +27,9 @@
 html {
   scroll-behavior: smooth;
   background: #0d0b09;
+  /* A stray wide child can never make the page scroll sideways. `clip` (unlike
+     `hidden`) creates no scroll box, so fixed chrome keeps working. */
+  overflow-x: clip;
 }
 
 body {
@@ -34,7 +37,6 @@ body {
      body's paint layer, and html already carries the #0d0b09 colour. */
   color: #fff;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 /* The warm glow stays put while the page scrolls. A fixed pseudo-element does
@@ -111,6 +113,9 @@ body::before {
 @utility no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  /* A sideways swipe on a rail must not hand the gesture to the page (or to
+     the browser's back swipe) once the rail reaches its end. */
+  overscroll-behavior-x: contain;
   &::-webkit-scrollbar {
     display: none;
   }

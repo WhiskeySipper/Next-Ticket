@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
+/** Phones get fewer flakes: 34 moving layers cost a small screen real frames. */
 const FLAKES = 34;
+const FLAKES_PHONE = 18;
 
 export function ChristmasDecor() {
   const isDecember = new Date().getMonth() === 11;
+  const [count, setCount] = useState(FLAKES);
 
   useEffect(() => {
     if (!isDecember) return;
@@ -15,9 +18,19 @@ export function ChristmasDecor() {
     };
   }, [isDecember]);
 
+  // Set after mount, so the server and the first paint agree.
+  useEffect(() => {
+    if (!isDecember) return;
+    const small = window.matchMedia("(max-width: 640px)");
+    const sync = () => setCount(small.matches ? FLAKES_PHONE : FLAKES);
+    sync();
+    small.addEventListener("change", sync);
+    return () => small.removeEventListener("change", sync);
+  }, [isDecember]);
+
   const flakes = useMemo(() => {
     if (!isDecember) return [];
-    return Array.from({ length: FLAKES }, (_, i) => {
+    return Array.from({ length: count }, (_, i) => {
       const seed = (i * 9301 + 49297) % 233280;
       const r = (n: number) => ((seed * (n + 1)) % 1000) / 1000;
       return {
@@ -29,7 +42,7 @@ export function ChristmasDecor() {
         opacity: 0.4 + r(6) * 0.4,
       };
     });
-  }, [isDecember]);
+  }, [isDecember, count]);
 
   if (!isDecember) return null;
 
