@@ -11,6 +11,7 @@ import { Scroller } from "./row";
 import { SectionHeading, Skeleton } from "./ui";
 import { useStore, useToast } from "./store";
 import { useIdentity } from "./identity";
+import { useLastPlace } from "./last-place";
 
 /**
  * Where each ticket-holder streams from, for the redirect button by Play.
@@ -110,6 +111,9 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
       alive = false;
     };
   }, [detail.type, detail.id]);
+
+  // Back returns to the page this ticket was opened from, not always Browse.
+  const backHref = useLastPlace("/movies");
 
   const runtime = formatRuntime(detail.runtime);
   const language = detail.originalLanguage
@@ -212,7 +216,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
         <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
           <Link
-            href="/movies"
+            href={backHref}
             className="inline-flex items-center gap-1.5 text-[11px] text-white/40 transition hover:text-accent"
           >
             <IconChevronLeft width={13} height={13} /> Back to the lobby
