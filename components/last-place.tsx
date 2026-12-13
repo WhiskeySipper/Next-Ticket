@@ -8,6 +8,27 @@ const KEY = "next-ticket.last-place.v1";
 /** A title page is never the place you came from, so it is not remembered. */
 const isTitle = (path: string) => path.startsWith("/title/");
 
+/** The page names used by the tabs and the nav, so the label matches the page. */
+const NAMES: Record<string, string> = {
+  "/": "the lobby",
+  "/movies": "Movies",
+  "/tv": "TV Shows",
+  "/anime": "Anime",
+  "/platforms": "Platforms",
+  "/movie-map": "Movie Map",
+  "/world-movies": "Movie Globe",
+  "/movies-like": "Movies Like",
+  "/profile": "Profile",
+  "/search": "Search",
+  "/blend": "Blend",
+  "/pick": "Pick",
+};
+
+function labelFor(href: string) {
+  const path = href.split("?")[0].replace(/\/$/, "") || "/";
+  return `Back to ${NAMES[path] ?? "the lobby"}`;
+}
+
 /** Mounted once in the layout: remembers the last real page in this tab. */
 export function LastPlaceTracker() {
   const pathname = usePathname();
@@ -24,7 +45,7 @@ export function LastPlaceTracker() {
   return null;
 }
 
-/** The page to go back to: the last one opened here, else the fallback. */
+/** Where to go back to, and what to call it: the last page here, else Browse. */
 export function useLastPlace(fallback: string) {
   const [href, setHref] = useState(fallback);
 
@@ -39,5 +60,5 @@ export function useLastPlace(fallback: string) {
     if (stored && stored.startsWith("/") && !isTitle(stored)) setHref(stored);
   }, []);
 
-  return href;
+  return { href, label: labelFor(href) };
 }

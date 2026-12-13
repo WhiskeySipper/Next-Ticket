@@ -113,7 +113,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   }, [detail.type, detail.id]);
 
   // Back returns to the page this ticket was opened from, not always Browse.
-  const backHref = useLastPlace("/movies");
+  const back = useLastPlace("/movies");
 
   const runtime = formatRuntime(detail.runtime);
   const language = detail.originalLanguage
@@ -216,10 +216,10 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
 
         <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
           <Link
-            href={backHref}
+            href={back.href}
             className="inline-flex items-center gap-1.5 text-[11px] text-white/40 transition hover:text-accent"
           >
-            <IconChevronLeft width={13} height={13} /> Back to the lobby
+            <IconChevronLeft width={13} height={13} /> {back.label}
           </Link>
 
           <div className="mt-6 grid min-h-[520px] content-end gap-6 pb-8 lg:min-h-[620px] lg:grid-cols-[minmax(0,1fr)_290px] lg:items-end lg:gap-10">
