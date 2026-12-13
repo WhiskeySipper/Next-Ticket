@@ -10,6 +10,7 @@ import { PosterScore } from "@/components/poster-score";
 import { Scroller } from "@/components/row";
 import { Skeleton } from "@/components/ui";
 import { INTRO_ART_KEY, PageIntro } from "@/components/screen-intro";
+import { HeroScreenTrailer } from "@/components/home/hero-screen-trailer";
 import { useStore } from "@/components/store";
 import { useIdentity } from "@/components/identity";
 
@@ -129,11 +130,13 @@ function HomeHero() {
         fetchPriority="high"
         className="absolute inset-0 h-full w-full object-cover object-[58%_48%]"
       />
+      <HeroScreenTrailer videoId="fk0JHh1P9H0" title="Bethlehem Kudumba Unit trailer" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,10,7,0.12)_0%,rgba(15,10,7,0.18)_50%,#120d09_100%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,8,6,0.92)_0%,rgba(17,11,7,0.74)_30%,rgba(17,11,7,0.16)_78%)]" />
       <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" />
 
-      <div className="relative mx-auto w-full max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:pb-7 sm:pt-20 lg:pb-9">
+      {/* Above the trailer: the words stay readable even where they cross it. */}
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:pb-7 sm:pt-20 lg:pb-9">
         <p className="flex items-center gap-1.5 text-[7px] font-semibold uppercase tracking-[0.2em] text-accent-2 sm:text-[9px] sm:tracking-[0.25em]">
           <IconTicket width={10} height={10} /> Next Ticket · Admit two
         </p>

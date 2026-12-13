@@ -883,3 +883,42 @@ body[data-christmas] .christmas-rail::before {
     animation-duration: 0.6s !important;
   }
 }
+
+/* The lobby cinema art, redrawn as a box that fits like `object-cover` at 58%
+   48%, so a trailer can sit on its screen at any window size. */
+.trailer-cover {
+  container-type: size;
+}
+
+.trailer-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* 1392 x 752 is the art's drawing size. */
+  width: max(100cqw, calc(100cqh * 1.8510638));
+  aspect-ratio: 1392 / 752;
+  translate: calc((100cqw - 100%) * 0.58) calc((100cqh - 100%) * 0.48);
+}
+
+.trailer-screen {
+  position: absolute;
+  /* The lit screen inside the art: 528,74 and 748 x 406 of 1392 x 752. */
+  left: 37.931%;
+  top: 9.84%;
+  width: 53.736%;
+  height: 53.989%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #000;
+}
+
+/* Oversized, so the player's own bars and labels stay outside the screen. */
+.trailer-screen iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140%;
+  height: 140%;
+  translate: -50% -50%;
+  border: 0;
+}
