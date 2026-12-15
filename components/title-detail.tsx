@@ -12,6 +12,7 @@ import { SectionHeading, Skeleton } from "./ui";
 import { useStore, useToast } from "./store";
 import { useIdentity } from "./identity";
 import { useLastPlace } from "./last-place";
+import { useYouTubeAutoplay } from "./yt-background";
 
 /**
  * Where each ticket-holder streams from, for the redirect button by Play.
@@ -58,6 +59,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
   const [expanded, setExpanded] = useState(false);
   const [verseOpen, setVerseOpen] = useState(false);
   const bgIframeRef = useRef<HTMLIFrameElement | null>(null);
+  useYouTubeAutoplay(bgIframeRef, detail.trailer?.key);
 
   useEffect(() => {
     recordView(detail);

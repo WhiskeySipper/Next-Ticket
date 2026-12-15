@@ -1,3 +1,8 @@
+"use client";
+
+import { useRef } from "react";
+import { useYouTubeAutoplay } from "@/components/yt-background";
+
 /**
  * Plays a trailer on the screen inside the lobby's cinema art. The picture is
  * placed with the same fit the art uses (`object-cover` at 58% 48%), so it lands
@@ -7,12 +12,16 @@
  * still sits in front of the screen.
  */
 export function HeroScreenTrailer({ videoId, title }: { videoId: string; title: string }) {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  useYouTubeAutoplay(frameRef, videoId);
+
   return (
     <div className="trailer-cover pointer-events-none absolute inset-0 z-0 overflow-hidden">
       <div className="trailer-art">
         <div className="trailer-screen">
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`}
+            ref={frameRef}
+            src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&enablejsapi=1`}
             title={title}
             allow="autoplay; encrypted-media; picture-in-picture"
           />
