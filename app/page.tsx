@@ -1,7 +1,9 @@
 import { DiscoverHome, type RowsPayload } from "@/components/home/discover-home";
 import { getRows, heroBackdrop, ratingsLive } from "@/lib/data";
 
-export const revalidate = 1800;
+// Match the 6 hour TMDB fetch life. A shorter rebuild makes the same HTML
+// again and wastes a KV write.
+export const revalidate = 21600;
 
 export default async function HomePage() {
   let initial: RowsPayload | null = null;

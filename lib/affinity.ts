@@ -109,8 +109,8 @@ const decade = (year: number | null) => (year ? Math.floor(year / 10) * 10 : nul
 
 /** The real keyword ids of a candidate, used to verify a claimed theme match. */
 async function keywordIdsOf(type: MediaType, id: number): Promise<Set<number>> {
-  // A week, not an hour: the free KV plan allows 1,000 writes a day and this
-  // check runs for up to 36 candidates on one map or blend request.
+  // A week, not an hour: this check runs for up to 36 candidates on one map
+  // or blend request. The reply is kept in the edge cache, not in KV.
   const res = await safe(tmdb<Raw>(`/${type}/${id}/keywords`, {}, 60 * 60 * 24 * 7), { keywords: [], results: [] });
   const list: Raw[] = res.keywords ?? res.results ?? [];
   return new Set(list.map((k: Raw) => k.id as number));

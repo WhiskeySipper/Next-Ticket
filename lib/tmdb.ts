@@ -20,8 +20,8 @@ export class TmdbError extends Error {
 export async function tmdb<T>(
   path: string,
   params: Record<string, string | number | boolean | undefined> = {},
-  // Six hours, not one: every cached response costs one KV write on the free
-  // plan (1,000 a day), so the catalogue is refreshed less often than that.
+  // Six hours, not one: the reply is kept in Cloudflare's edge cache, but a
+  // longer life still saves TMDB calls and keeps the data steady.
   revalidate = 60 * 60 * 6,
 ): Promise<T> {
   if (!tmdbConfigured) throw new TmdbError("TMDB_NOT_CONFIGURED", 503);

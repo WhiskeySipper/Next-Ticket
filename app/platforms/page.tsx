@@ -6,7 +6,8 @@ export const metadata = {
   description: "Netflix, Prime Video, Disney+, Hulu and more — see what each service is streaming right now.",
 };
 
-export const revalidate = 3600;
+// Match the 6 hour TMDB fetch life, so each rebuild is a real change.
+export const revalidate = 21600;
 
 export default async function PlatformsPage() {
   const { platforms, configured } = await getPlatformDirectory();

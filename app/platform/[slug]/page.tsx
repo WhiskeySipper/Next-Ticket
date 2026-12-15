@@ -4,7 +4,9 @@ import { PlatformView } from "@/components/platform-view";
 import { getPlatformTitles } from "@/lib/data";
 import { platformBySlug } from "@/lib/platforms";
 
-export const revalidate = 1800;
+// Match the 6 hour TMDB fetch life. Ten platform pages rebuilding every
+// 30 minutes was the biggest remaining source of KV writes.
+export const revalidate = 21600;
 
 type Props = { params: Promise<{ slug: string }> };
 
