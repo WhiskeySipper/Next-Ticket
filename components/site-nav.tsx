@@ -128,7 +128,7 @@ export function SiteNav() {
         profile: "h-7 w-7 text-[9px]",
         menuHeight: "h-12",
         viewport: "h-[calc(100vh-48px)]",
-        spacer: "h-12",
+        spacer: "3rem",
       }
     : {
         bar: scrolled
@@ -139,7 +139,7 @@ export function SiteNav() {
         profile: "h-8 w-8 text-[10px]",
         menuHeight: "h-14",
         viewport: "h-[calc(100vh-56px)]",
-        spacer: "h-14",
+        spacer: "3.5rem",
       };
 
   if (immersive) return null;
@@ -194,8 +194,8 @@ export function SiteNav() {
       </header>
 
       {menu && (
-        <div className="fixed inset-0 z-[130] bg-[#0d0b09] lg:hidden">
-          <div className={`flex ${header.menuHeight} items-center justify-between px-4 pt-[env(safe-area-inset-top)]`}>
+        <div className="fixed inset-0 z-[130] bg-[#0d0b09] pt-[env(safe-area-inset-top)] lg:hidden">
+          <div className={`flex ${header.menuHeight} items-center justify-between px-4`}>
             <BrandMark compact />
             <button
               onClick={() => setMenu(false)}
@@ -245,7 +245,7 @@ export function SiteNav() {
       )}
 
       <SearchDialog open={search} onClose={() => setSearch(false)} />
-      <div className={`${header.spacer} pt-[env(safe-area-inset-top)]`} />
+      <div aria-hidden style={{ height: `calc(${header.spacer} + env(safe-area-inset-top))` }} />
     </>
   );
 }

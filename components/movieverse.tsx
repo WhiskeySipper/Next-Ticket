@@ -100,7 +100,7 @@ export function MovieverseModal({
           </button>
         </div>
 
-        <div className="px-6 pb-6 pt-4">
+        <div className="px-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] pt-4">
           <p className="text-sm leading-relaxed text-muted">
             Copy these TV details for reference when you open Movieverse.
           </p>

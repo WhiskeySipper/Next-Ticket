@@ -176,7 +176,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
             behind it at -z-10, so buttons placed in there could never be clicked). */}
         {detail.trailer && detail.trailer.site === "YouTube" && (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
-            <div className="mx-auto flex max-w-[1400px] justify-end px-4 pt-4 sm:px-6">
+            <div className="mx-auto flex max-w-[1400px] justify-end px-4 pt-[calc(env(safe-area-inset-top)+1rem)] sm:px-6">
               <div className="pointer-events-auto flex items-center gap-2">
                 <button
                   type="button"
@@ -216,7 +216,7 @@ export function TitleDetailView({ detail }: { detail: TitleDetail }) {
           </div>
         )}
 
-        <div className="mx-auto max-w-[1400px] px-4 pt-5 sm:px-6">
+        <div className="mx-auto max-w-[1400px] px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] sm:px-6">
           <Link
             href={back.href}
             className="inline-flex items-center gap-1.5 text-[11px] text-white/40 transition hover:text-accent"
