@@ -922,3 +922,211 @@ body[data-christmas] .christmas-rail::before {
   translate: -50% -50%;
   border: 0;
 }
+
+/* ---- love letter: Matildaa's envelope pop-up ---------------------------
+   A sealed envelope that opens to her note. The letter then rises out of
+   it. Only Matildaa gets it, once per visit. */
+.love-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+  animation: love-overlay-in 0.3s ease both;
+}
+.love-overlay--out {
+  animation: love-overlay-out 0.22s ease both;
+}
+@keyframes love-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes love-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.love-stage {
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.12s;
+}
+.love-stage--out {
+  transform: translateY(84px) scale(0.72);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.love-envelope {
+  position: relative;
+  display: block;
+  width: min(290px, 74vw);
+  aspect-ratio: 300 / 196;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 900px;
+  cursor: pointer;
+  animation: love-bob 3.6s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+button.love-envelope:hover {
+  transform: scale(1.03);
+}
+button.love-envelope:focus-visible {
+  outline: 2px solid #eccb98;
+  outline-offset: 8px;
+  border-radius: 14px;
+}
+.love-envelope--open {
+  animation: none;
+  cursor: default;
+}
+
+@keyframes love-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.4deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.2deg);
+  }
+}
+
+.love-envelope-back,
+.love-envelope-front,
+.love-envelope-flap {
+  position: absolute;
+  border-radius: 12px;
+}
+.love-envelope-back {
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(160deg, #d9bf90, #c2a271);
+  box-shadow:
+    0 34px 70px -30px rgba(0, 0, 0, 0.95),
+    0 0 60px -12px rgba(217, 165, 102, 0.4);
+}
+.love-envelope-front {
+  inset: 0;
+  z-index: 2;
+  clip-path: polygon(0 20%, 50% 62%, 100% 20%, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #f8ead0 0%, #efdcb9 58%, #e3cba1 100%);
+  box-shadow: inset 0 -14px 28px rgba(120, 82, 36, 0.16);
+  border-radius: 0 0 12px 12px;
+}
+.love-envelope-address {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  text-align: center;
+  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+  font-style: italic;
+  font-size: clamp(15px, 4.6vw, 18px);
+  color: #7a5324;
+  letter-spacing: 0.01em;
+}
+.love-envelope-flap {
+  inset: 0 0 34% 0;
+  z-index: 3;
+  border-radius: 12px 12px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(180deg, #fbf0d8 0%, #f1dfbb 55%, #e0c596 100%);
+  transform-origin: 50% 0;
+  transform: rotateX(0deg);
+  box-shadow: 0 10px 18px -10px rgba(90, 60, 24, 0.45);
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    z-index 0s 0.3s;
+}
+.love-envelope--open .love-envelope-flap {
+  transform: rotateX(-178deg);
+  z-index: 1;
+  box-shadow: none;
+}
+.love-envelope-seal {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 63%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  translate: -50% -50%;
+  border-radius: 999px;
+  color: #ffe9d2;
+  background: radial-gradient(circle at 34% 28%, #e2695a 0%, #c0392b 45%, #8e1f16 100%);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s ease;
+}
+.love-envelope--open .love-envelope-seal {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.love-letter-card {
+  width: min(340px, 88vw);
+  border-radius: 18px;
+  padding: 2px;
+  background: linear-gradient(140deg, #f4dfb0 0%, #c9964f 34%, #f6e6c4 62%, #b57f39 100%);
+  box-shadow:
+    0 40px 90px -32px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(217, 165, 102, 0.3),
+    0 0 72px -18px rgba(217, 165, 102, 0.45);
+  animation: love-letter-rise 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+@keyframes love-letter-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(76px) scale(0.7) rotate(2deg);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-1.2deg);
+  }
+}
+.love-letter-paper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 1.9rem 1.4rem 1.55rem;
+  text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, #fffaf0 0%, #fbf0da 58%, #f2e1c1 100%);
+}
+.love-letter-paper::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(169, 109, 75, 0.28);
+  border-radius: 11px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .love-letter-card {
+    animation-delay: 0.1s !important;
+  }
+  .love-stage {
+    transition-duration: 0.25s !important;
+  }
+}

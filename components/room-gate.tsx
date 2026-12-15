@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { IconFilm, IconKey, IconTicket } from "./icons";
 import { ROOM_PEOPLE, useIdentity, type RoomPerson } from "./identity";
 import { StoreProvider } from "./store";
+import { LoveLetter } from "./love-letter";
 
 /** One shared four-digit key, the same for both names. */
 const PASSCODE = "0101";
@@ -191,5 +192,10 @@ export function RoomGate({ children }: { children: ReactNode }) {
   if (!ready) return <Boot />;
   if (!identity) return <EntryGate />;
 
-  return <StoreProvider key={identity.who}>{children}</StoreProvider>;
+  return (
+    <StoreProvider key={identity.who}>
+      {children}
+      <LoveLetter who={identity.who} />
+    </StoreProvider>
+  );
 }
